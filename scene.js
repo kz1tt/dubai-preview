@@ -2,6 +2,21 @@
   'use strict';
   const $ = sel => document.querySelector(sel);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const phone=matchMedia('(pointer:coarse), (max-width:840px)');
+  const cover=$('.resort');
+  // Keep the hero on the small viewport while mobile browser bars are moving.
+  let coverWidth=0;
+  function lockCover(){
+    if(!phone.matches){cover.removeAttribute('style');coverWidth=0;return}
+    if(coverWidth===cover.clientWidth)return;
+    coverWidth=cover.clientWidth;
+    cover.style.removeProperty('--cover-unit');
+    const h=cover.getBoundingClientRect().height;
+    cover.style.setProperty('--cover-unit',h/100+'px');
+  }
+  lockCover();
+  new ResizeObserver(lockCover).observe(cover);
+  phone.addEventListener('change',lockCover);
   const air = $('#air'), sky = air.getContext('2d');
   const vista = $('.vista');
   const lerp = (a,b,t) => a+(b-a)*t;
@@ -33,6 +48,43 @@
     return flake;
   }
   const crystals=[0,1,2].map(crystal);
+  // Draw three different seamless strips once. The compositor moves them even
+  // when touch scrolling temporarily suspends requestAnimationFrame.
+  const snowfall=document.createElement('div');
+  snowfall.className='snow-strips';
+  snowfall.setAttribute('aria-hidden','true');
+  air.after(snowfall);
+  let paintedAt=0;
+  function paintSnow(w,h){
+    if(paintedAt===w&&snowfall.childElementCount)return;
+    paintedAt=w;
+    const width=w+48;
+    const fragment=document.createDocumentFragment();
+    for(let i=0;i<3;i++){
+      const strip=document.createElement('canvas');
+      const ratio=Math.min(1.5,devicePixelRatio||1);
+      strip.width=Math.round(width*ratio);
+      strip.height=2*Math.round(h*ratio);
+      const ctx=strip.getContext('2d');
+      ctx.scale(strip.width/width,strip.height/(2*h));
+      const n=Math.ceil(w*h/[4100,7000,14200][i]);
+      for(let j=0;j<n;j++){
+        const x=Math.random()*width,y=Math.random()*(h-26)+13;
+        const star=j%31===0&&i!==0;
+        const r=star?10+Math.random()*9:(2.1+Math.random()*2.2+i*2.7)*(j%13===2?1.9:1);
+        const angle=Math.random()*Math.PI;
+        ctx.globalAlpha=star ? .59 : .31+Math.random()*.58;
+        for(const offset of [0,h]){
+          ctx.save();ctx.translate(x,y+offset);ctx.rotate(angle);
+          ctx.drawImage(star?crystals[j%3]:r>10?blur:snow,-r/2,-r/2,r,r);ctx.restore();
+        }
+      }
+      strip.style.animationDuration=h/[16,30,51][i]+'s';
+      strip.style.animationDelay=-i*2.8+'s';
+      fragment.append(strip);
+    }
+    snowfall.replaceChildren(fragment);
+  }
   function makeSprite(rgb, core) {
     const sprite=document.createElement('canvas');
     sprite.width=sprite.height=64;
@@ -46,7 +98,14 @@
     return sprite;
   }
   function fit() {
-    width=air.clientWidth; height=air.clientHeight;
+    const w=air.clientWidth,h=air.clientHeight;
+    if(!w||!h)return;
+    if(phone.matches){
+      if(!reduce.matches)paintSnow(w,h);
+      return;
+    }
+    if(w===width&&h===height)return;
+    width=w; height=h;
     density=Math.min(devicePixelRatio||1,1.65,Math.sqrt(3000000/(width*height)));
     air.width=Math.round(width*density);air.height=Math.round(height*density);
     sky.setTransform(density,0,0,density,0,0);
@@ -108,7 +167,9 @@
   }
   let coverVisible=true;
   function run(){
-    live=coverVisible && !document.hidden && !reduce.matches && !document.querySelector('dialog[open]:not([data-view="menu"])');
+    const enabled=coverVisible && !document.hidden && !reduce.matches && !document.querySelector('dialog[open]:not([data-view="menu"])');
+    live=enabled&&!phone.matches;
+    snowfall.classList.toggle('paused',!enabled);
     cancelAnimationFrame(frame);
     if(live){previous=performance.now();frame=requestAnimationFrame(drawFrame)}
     if(reduce.matches){
@@ -127,12 +188,12 @@
     for(const block of document.querySelectorAll('.story-block'))reveal.observe(block);
   }
   document.addEventListener('visibilitychange',run);
-  reduce.addEventListener('change',run);
+  for(const query of [reduce,phone])query.addEventListener('change',()=>{fit();run()});
   const observer=new MutationObserver(run);
   for (const dialog of document.querySelectorAll('dialog')) observer.observe(dialog,{attributes:true,attributeFilter:['open','data-view']});
   run();
   window.addEventListener('pointermove',e=>{
-    if(!live)return;
+    if(!live||e.pointerType!=='mouse')return;
     pointer.vx=e.movementX;pointer.vy=e.movementY;
     pointer.x=e.clientX;pointer.y=e.clientY;
     if(e.pointerType!=='mouse')return;
@@ -174,7 +235,44 @@
       delay+=duration-4;
     });
   }
-  flight();signature();
+  function intro(){
+    if(reduce.matches||location.hash||scrollY||document.hidden||!Element.prototype.animate)return;
+    try{
+      if(sessionStorage.getItem('dubai-welcome'))return;
+      sessionStorage.setItem('dubai-welcome','1');
+    }catch{return}
+    const logo=$('.top .brand');
+    const screen=document.createElement('div'),mark=logo.cloneNode(false);
+    screen.className='curtain';
+    screen.setAttribute('aria-hidden','true');
+    mark.className='welcome-mark';
+    screen.append(mark);
+    cover.append(screen);
+    const rect=logo.getBoundingClientRect();
+    const top=$('.top');
+    const slide=new DOMMatrix(getComputedStyle(top).transform).m42;
+    const x=(cover.clientWidth-rect.width)/2-rect.x;
+    const y=(cover.clientHeight-rect.height)/2-rect.y+slide;
+    const scale=Math.min(2.2,cover.clientWidth*.44/rect.width);
+    Object.assign(mark.style,{left:rect.x+'px',top:(rect.y-slide)+'px',width:rect.width+'px'});
+    logo.style.visibility='hidden';
+    const time=1350;
+    const transition=mark.animate([
+      {transform:'translate('+x+'px,'+y+'px) scale('+scale+')',clipPath:'inset(0 100% 0 0)',easing:'cubic-bezier(.33,.04,.16,1)'},
+      {transform:'translate('+x+'px,'+y+'px) scale('+scale+')',clipPath:'inset(0 0 0 0)',offset:.41},
+      {transform:'translate('+x+'px,'+y+'px) scale('+scale+')',offset:.49,easing:'cubic-bezier(.75,0,.15,1)'},
+      {transform:'none',clipPath:'inset(0 0 0 0)'}
+    ],{duration:time,fill:'both'});
+    screen.animate([{backgroundColor:'#10273c'},{backgroundColor:'#10273c',offset:.4},{backgroundColor:'rgba(16,39,60,0)'}],{duration:time,fill:'both'});
+    const events=['pointerdown','touchstart','scroll','wheel','keydown','hashchange','pagehide'];
+    function finish(){
+      logo.style.removeProperty('visibility');screen.remove();
+      events.forEach(type=>window.removeEventListener(type,finish));
+    }
+    events.forEach(type=>window.addEventListener(type,finish,{passive:true}));
+    transition.finished.then(finish,finish);
+  }
+  flight();signature();intro();
 
   // An opt-in, locally synthesised soundscape. No audio or tracking requests.
   let audio;
