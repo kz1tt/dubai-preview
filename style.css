@@ -12,7 +12,6 @@
   color:var(--white);background:var(--base);
   -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
 }
-:root[data-season=summer]{--base:#14271b;--ink:#19392d;--sheet:#f7f8f2}
 *{box-sizing:border-box}
 body,h1,h2,p,figure,dialog{margin:0}
 button,a{color:inherit;cursor:pointer;background:none;font:inherit;line-height:1.25;border:0;text-decoration:none;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -27,15 +26,11 @@ img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
 .panorama{z-index:-4;overflow:hidden;animation:open-landscape 2.2s var(--ease) both}
 .vista{transform:translate3d(var(--x,0px),var(--y,0px),0) scale(1.026);transform-origin:60% 50%}
 .vista img{object-fit:cover;object-position:55% 50%}
-#summer{opacity:0}
-#change{opacity:0}
 .veil{z-index:-3;background:
  linear-gradient(180deg,rgba(6,19,32,.48),transparent 25%,transparent 68%,rgba(7,18,33,.52)),
  linear-gradient(90deg,rgba(8,24,39,.51),rgba(8,24,39,.34) 31%,transparent 61%)}
-.veil:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,27,19,.4),transparent 23%,transparent 68%,rgba(9,24,10,.34));opacity:0;transition:opacity 1.3s}
-[data-season=summer] .veil:after{opacity:1}
 #air{z-index:-2}
-.top,.top nav,.right,.place,.actions,.bottom,.controls,.seasons,.seasons button,.pill,.circle,.levels,.bar,.filmbar,.row{display:flex;align-items:center}
+.top,.top nav,.right,.place,.actions,.bottom,.controls,.pill,.circle,.levels,.bar,.filmbar,.row{display:flex;align-items:center}
 .top,.bottom{justify-content:space-between}
 .top{padding-top:max(env(safe-area-inset-top),clamp(24px,4.2vh,58px));gap:26px;animation:rise .95s .18s var(--ease) both}
 .brand{width:clamp(108px,8.6vw,166px);height:auto}
@@ -46,8 +41,8 @@ img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
 .top nav button,.place{position:relative;font-size:clamp(14px,1.08vw,19px);text-shadow:0 2px 8px #081e304d}
 .top nav button{white-space:nowrap;line-height:2.6;font-weight:470}
 .top nav button:after{content:"";position:absolute;left:0;bottom:.22em;width:100%;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
-.pill,.circle,.seasons,.seasons button{border-radius:100px;justify-content:center;position:relative}
-.pill,.circle,.seasons{transition:background .4s,color .4s,transform .45s var(--ease),border-color .4s}
+.pill,.circle{border-radius:100px;justify-content:center;position:relative}
+.pill,.circle{transition:background .4s,color .4s,transform .45s var(--ease),border-color .4s}
 .glass{border:1px solid #ffffff72;background:#ffffff0b;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .pill{white-space:nowrap;padding:0 1.75em;height:3.72em;font-size:clamp(15px,1.15vw,20px);gap:.72em;letter-spacing:-.02em;font-weight:510}
 .solid{background:var(--white);color:var(--ink);gap:1.55em}
@@ -75,12 +70,6 @@ h1{font-size:min(9.85vw,16.3vh,195px);line-height:.935;margin:.115em 0 .18em -.0
 .forward,.place .icon,.contact .icon,.row>.icon:last-child{transition:transform .45s var(--ease)}
 .bottom{min-height:calc(60px + 5.35vh);padding-bottom:max(env(safe-area-inset-bottom),clamp(26px,5.35vh,78px));animation:rise .95s .9s var(--ease) both}
 .controls{gap:16px}
-.seasons{padding:4px;background:#0d203546;border-color:#ffffff5c;isolation:isolate}
-.seasons:before{content:'';position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);background:var(--white);border-radius:60px;z-index:-1;transition:transform .68s var(--ease)}
-[data-season=summer] .seasons:before{transform:translateX(100%)}
-.seasons button{height:2.94em;font-size:clamp(13px,1vw,17px);width:6.95em;gap:.52em;font-weight:520;transition:color .45s}
-.seasons button[aria-pressed=true]{color:var(--ink)}
-.seasons .icon{width:1.32em;height:1.32em}
 .sound{width:clamp(48px,3.55vw,60px);height:auto;aspect-ratio:1;border-color:#ffffff5c}
 .levels{gap:3px;height:20px;justify-content:center;align-items:center}
 .levels i{width:2px;height:5px;border-radius:4px;background:currentColor;animation:music .7s ease-in-out alternate infinite paused}
@@ -152,11 +141,7 @@ button:active{scale:.98}
   .actions .pill.solid{gap:.82em}
   .actions .icon{width:1.25em;height:1.25em}
   .bottom{min-height:0;padding-bottom:calc(clamp(22px,3.8svh,36px) + env(safe-area-inset-bottom))}
-  .controls{gap:9px;width:100%;justify-content:space-between}
-  .seasons{padding:3px}
-  .seasons:before{left:3px;top:3px;bottom:3px;width:calc(50% - 3px)}
-  .seasons button{font-size:13px;height:35px;width:6em;gap:.37em}
-  .seasons button .icon{width:16px}
+  .controls{width:100%;justify-content:flex-end}
   .sound{width:43px;border:0;background:none;margin-right:-7px}
   .levels{gap:2px}
 }
@@ -183,7 +168,6 @@ button:active{scale:.98}
   h1{font-size:13.6vh;margin:.18em 0 .37em -.03em}
   .actions .pill{height:40px;font-size:13px;padding:0 17px}
   .bottom{min-height:0;padding-bottom:12px}
-  .seasons button{height:30px;font-size:12px}
   .sound{width:40px}
   .panorama{height:100%;mask-image:none;-webkit-mask-image:none}
 }
