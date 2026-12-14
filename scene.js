@@ -238,30 +238,31 @@
   function intro(){
     if(reduce.matches||location.hash||scrollY||document.hidden||!Element.prototype.animate)return;
     try{
-      if(sessionStorage.getItem('dubai-welcome'))return;
-      sessionStorage.setItem('dubai-welcome','1');
+      if(sessionStorage.getItem('dubai-vector-intro'))return;
+      sessionStorage.setItem('dubai-vector-intro','1');
     }catch{return}
     const logo=$('.top .brand');
-    const screen=document.createElement('div'),mark=logo.cloneNode(false);
+    const screen=document.createElement('div'),mark=logo.cloneNode(true);
     screen.className='curtain';
     screen.setAttribute('aria-hidden','true');
-    mark.className='welcome-mark';
+    mark.setAttribute('class','welcome-mark');
     screen.append(mark);
     cover.append(screen);
     const rect=logo.getBoundingClientRect();
     const top=$('.top');
     const slide=new DOMMatrix(getComputedStyle(top).transform).m42;
-    const x=(cover.clientWidth-rect.width)/2-rect.x;
-    const y=(cover.clientHeight-rect.height)/2-rect.y+slide;
-    const scale=Math.min(2.2,cover.clientWidth*.44/rect.width);
-    Object.assign(mark.style,{left:rect.x+'px',top:(rect.y-slide)+'px',width:rect.width+'px'});
+    // Animate the SVG viewport itself to paint the outlines at native resolution.
+    const w=Math.round(Math.min(2.2*rect.width,cover.clientWidth*.44));
+    const h=w*60/168;
+    const center={left:Math.round((cover.clientWidth-w)/2)+'px',top:Math.round((cover.clientHeight-h)/2)+'px',width:w+'px',height:h+'px'};
+    const end={left:rect.x+'px',top:(rect.y-slide)+'px',width:rect.width+'px',height:rect.height+'px'};
     logo.style.visibility='hidden';
     const time=1350;
     const transition=mark.animate([
-      {transform:'translate('+x+'px,'+y+'px) scale('+scale+')',clipPath:'inset(0 100% 0 0)',easing:'cubic-bezier(.33,.04,.16,1)'},
-      {transform:'translate('+x+'px,'+y+'px) scale('+scale+')',clipPath:'inset(0 0 0 0)',offset:.41},
-      {transform:'translate('+x+'px,'+y+'px) scale('+scale+')',offset:.49,easing:'cubic-bezier(.75,0,.15,1)'},
-      {transform:'none',clipPath:'inset(0 0 0 0)'}
+      {...center,clipPath:'inset(0 100% 0 0)',easing:'cubic-bezier(.33,.04,.16,1)'},
+      {...center,clipPath:'inset(0 0 0 0)',offset:.41},
+      {...center,offset:.49,easing:'cubic-bezier(.75,0,.15,1)'},
+      {...end,clipPath:'inset(0 0 0 0)'}
     ],{duration:time,fill:'both'});
     screen.animate([{backgroundColor:'#10273c'},{backgroundColor:'#10273c',offset:.4},{backgroundColor:'rgba(16,39,60,0)'}],{duration:time,fill:'both'});
     const events=['pointerdown','touchstart','scroll','wheel','keydown','hashchange','pagehide'];
