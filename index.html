@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru" data-season="winter">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12263c">
+  <meta name="robots" content="noindex,nofollow">
+  <title>«Дубай» под Казанью — концепция сайта</title>
+  <meta name="description" content="Предварительный дизайн главной страницы. Зимняя и летняя обложки, выбор дома и связь со службами комплекса.">
+  <meta property="og:title" content="«Дубай» под Казанью — концепция сайта">
+  <meta property="og:description" content="Первый эскиз. Посмотрите, как меняется сезон и как гость находит нужную службу.">
+  <meta property="og:image" content="https://kz1tt.github.io/dubai-preview/assets/winter.webp">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kz1tt.github.io/dubai-preview/">
+  <link rel="icon" href="assets/dubai.svg">
+  <link rel="preload" href="assets/winter.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="guest.js"></script>
+  <script defer src="scene.js"></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M19.6 10c0 5.2-7.6 12-7.6 12S4.4 15.2 4.4 10a7.6 7.6 0 0 1 15.2 0Z"/><circle cx="12" cy="10" r="2.65"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><path d="M5.2 2.8 7.6 2c.8-.2 1.4 0 1.8.9l1.5 4c.3.8 0 1.4-.5 1.9l-1.6 1.5a15 15 0 0 0 5.1 5l1.6-1.6c.6-.6 1.2-.7 2-.4l3.7 1.6c.8.3 1.1 1 .9 1.9l-.7 2.9c-.4 1.4-1.6 2.1-3.1 2-7.6-.7-15.5-8.6-16-16.2-.1-1.4.8-2.4 2.9-2.7Z"/></symbol>
+    <symbol id="map" viewBox="0 0 24 24"><path d="m2 5 6.5-2.4 7 2.5L22 2.7v16.1l-6.5 2.6-7-2.6L2 21.3ZM8.5 2.6v16.2m7-13.7v16.3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="snow" viewBox="0 0 24 24"><path d="M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11M9 3l3 3 3-3M9 21l3-3 3 3M2.7 10.1 6.8 9l-1-4.1m12.4 14.2-1-4.1 4.1-1.1M2.7 13.9 6.8 15l-1 4.1M18.2 4.9l-1 4.1 4.1 1.1"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 9h18M3 15h18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><path d="m1.5 11 10.5-9 10.5 9M4 9v12h16V9M10 21v-7h4v7"/></symbol>
+    <symbol id="event" viewBox="0 0 24 24"><path d="M2 17h20M4 17a8 8 0 0 1 16 0M3.5 20h17M12 9V6M10 5h4"/></symbol>
+    <symbol id="car" viewBox="0 0 24 24"><path d="M2 18v-5l2-3 2-5h12l2 5 2 3v5ZM4 10h16M4 18v2h2v-2m12 0v2h2v-2M5 14h2m10 0h2"/></symbol>
+    <symbol id="pool" viewBox="0 0 24 24"><path d="M2 15q2.5 2.5 5 0t5 0 5 0 5 0M2 20q2.5 2.5 5 0t5 0 5 0 5 0M6 13V5a2 2 0 0 1 4 0m5 8V5a2 2 0 0 1 4 0M6 8h9M6 11.5h9"/></symbol>
+    <symbol id="sport" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12A10 10 0 0 0 12 2m0 20a10 10 0 0 1 10-10"/></symbol>
+    <symbol id="leaf" viewBox="0 0 24 24"><path d="M5 17C-1 5 13 6 21 2c1 10-1 21-14 17M2 22l13-12"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2h1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 18 5-5 4 4 5-6 5 6"/></symbol>
+  </svg>
+  <main class="resort">
+    <div class="panorama" aria-hidden="true">
+      <div class="vista">
+        <img id="winter" src="assets/winter.webp" fetchpriority="high" alt="">
+        <img id="summer" src="assets/summer.webp" alt="">
+        <canvas id="change"></canvas>
+      </div>
+    </div>
+    <div class="veil"></div>
+    <canvas id="air" aria-hidden="true"></canvas>
+    <header class="top">
+      <div class="preview-brand">
+        <img class="brand" src="assets/dubai.svg" alt="Дубай" width="126" height="45">
+        <span>Концепция сайта</span>
+      </div>
+      <nav aria-label="Основное меню">
+        <button data-panel="houses">Гостевые дома</button>
+        <button data-panel="hall">Банкетный зал</button>
+        <button data-panel="museum">Автомузей</button>
+        <button data-panel="route">Как добраться</button>
+      </nav>
+      <div class="right">
+        <button class="pill glass contact" data-panel="contacts"><svg class="icon"><use href="#phone"/></svg>Связаться</button>
+        <button class="menu glass circle" aria-label="Меню" data-panel="menu"><svg class="icon"><use href="#menu"/></svg></button>
+      </div>
+    </header>
+    <section class="intro" aria-labelledby="heading">
+      <button class="place" data-panel="route"><svg class="icon"><use href="#pin"/></svg>Загородный комплекс под Казанью</button>
+      <h1 id="heading"><span class="line"><span>В Дубай.</span><svg class="flight" viewBox="0 0 216 110" fill="none" aria-hidden="true">
+          <defs><mask id="trail-mask"><path id="trail" d="M4 83 C48 105 109 64 96 37 C83 10 52 45 85 61 C112 75 153 48 176 29" stroke="white" stroke-width="5"/></mask></defs>
+          <path d="M4 83 C48 105 109 64 96 37 C83 10 52 45 85 61 C112 75 153 48 176 29" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="4.5 6" mask="url(#trail-mask)"/>
+          <g id="plane" transform="translate(176 29) rotate(-39)"><path d="M0 -5 -8 -17 34 0 -8 17 0 4 25 0Z" fill="currentColor"/><path d="M1 4.5 4 12 9 5Z" fill="currentColor"/></g>
+        </svg></span>
+        <span class="handwriting"><span class="accessible">Без перелётов.</span>
+          <svg class="postcard" viewBox="0 0 706 222" aria-hidden="true">
+            <defs>
+              <mask id="ink" maskUnits="userSpaceOnUse" x="-4" y="-2" width="710" height="230">
+                <g id="strokes" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                  <path d="M37 34 Q86 29 125 33 M61 25 L32 158 M38 92 C95 76 112 148 45 152 Q7 150 6 127"/>
+                  <path d="M116 127 Q155 113 148 94 C142 82 121 103 119 133 Q117 165 149 143"/>
+                  <path d="M159 100 Q190 80 192 99 Q192 121 157 135 Q195 107 184 158 C180 180 177 212 157 202 Q128 186 203 136"/>
+                  <path d="M258 87 L246 154 Q292 38 282 120 L276 156"/>
+                  <path d="M299 127 Q338 113 331 94 C325 82 304 103 302 133 Q300 165 332 143"/>
+                  <path d="M357 86 L333 207 M349 123 C367 77 395 77 381 124 Q363 171 345 143"/>
+                  <path d="M394 127 Q433 113 426 94 C420 82 399 103 397 133 Q395 165 427 143"/>
+                  <path d="M430 140 C439 169 464 146 480 87 Q458 178 492 144"/>
+                  <path d="M503 127 Q542 113 535 94 C529 82 508 103 506 133 Q504 165 536 143 M520 76 L521 71 M540 76 L541 71"/>
+                  <path d="M545 94 Q573 88 597 93 M573 105 Q567 83 555 157"/>
+                  <path d="M620 91 C597 91 580 153 605 152 C624 151 639 88 618 91"/>
+                  <path d="M646 100 C696 36 680 12 663 44 C646 83 635 161 657 151 C679 142 695 46 639 123"/>
+                  <path d="M690 150 L693 150"/>
+                </g>
+              </mask>
+            </defs>
+            <text x="12" y="153" fill="currentColor" mask="url(#ink)">Без перелётов.</text>
+          </svg>
+        </span>
+      </h1>
+      <div class="actions">
+        <button class="pill solid" data-panel="houses">Выбрать дом<svg class="icon forward"><use href="#diagonal"/></svg></button>
+        <button class="pill glass" data-panel="guide"><svg class="icon"><use href="#map"/></svg>Гид по комплексу</button>
+      </div>
+    </section>
+    <footer class="bottom">
+      <div class="controls">
+        <div class="seasons glass" role="group" aria-label="Время года">
+          <button data-weather="winter" aria-pressed="true"><svg class="icon"><use href="#snow"/></svg>Зима</button>
+          <button data-weather="summer" aria-pressed="false"><svg class="icon"><use href="#sun"/></svg>Лето</button>
+        </div>
+        <button class="sound circle glass" aria-label="Звуки природы" aria-pressed="false" title="Включить звуки природы">
+          <span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </button>
+      </div>
+    </footer>
+  </main>
+  <dialog id="drawer" aria-labelledby="panel-title">
+    <div class="drawer-inner">
+      <div class="bar">
+        <button aria-label="Назад" class="circle back" data-go="back"><svg class="icon"><use href="#arrow"/></svg></button>
+        <button aria-label="Закрыть" class="circle close" data-go="close" autofocus><svg class="icon"><use href="#close"/></svg></button>
+      </div>
+      <div id="contents"></div>
+    </div>
+  </dialog>
+  <dialog id="lightbox" aria-label="Фотогалерея">
+    <button class="glass circle close" aria-label="Закрыть фотографии" data-album="close" autofocus><svg class="icon"><use href="#close"/></svg></button>
+    <div id="frame"></div>
+    <div class="filmbar">
+      <button class="glass circle back" aria-label="Предыдущая фотография" data-album="prev"><svg class="icon"><use href="#arrow"/></svg></button>
+      <p class="caption" aria-live="polite"></p>
+      <button class="glass circle" aria-label="Следующая фотография" data-album="next"><svg class="icon"><use href="#arrow"/></svg></button>
+    </div>
+  </dialog>
+</body>
+</html>
