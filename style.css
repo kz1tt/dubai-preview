@@ -35,9 +35,9 @@ img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
 .top{padding-top:max(env(safe-area-inset-top),clamp(24px,4.2vh,58px));gap:26px;animation:rise .95s .18s var(--ease) both}
 .brand{width:clamp(108px,8.6vw,166px);height:auto}
 .top nav{gap:clamp(22px,3vw,60px);padding-left:2vw}
-.top nav button,.place{position:relative;font-size:clamp(14px,1.08vw,19px);text-shadow:0 2px 8px #081e304d}
-.top nav button{white-space:nowrap;line-height:2.6;font-weight:470}
-.top nav button:after{content:"";position:absolute;left:0;bottom:.22em;width:100%;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.top nav a,.place{position:relative;font-size:clamp(14px,1.08vw,19px);text-shadow:0 2px 8px #081e304d}
+.top nav a{white-space:nowrap;line-height:2.6;font-weight:470}
+.top nav a:after{content:"";position:absolute;left:0;bottom:.22em;width:100%;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
 .pill,.circle{border-radius:100px;justify-content:center;position:relative}
 .pill,.circle{transition:background .4s,color .4s,transform .45s var(--ease),border-color .4s}
 .glass{border:1px solid #ffffff72;background:#ffffff0b;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -81,7 +81,7 @@ h1{font-size:min(9.85vw,16.3vh,195px);line-height:.935;margin:.115em 0 .18em -.0
 @keyframes rise{from{transform:translateY(17px);opacity:0}to{transform:none;opacity:1}}
 @keyframes music{from{transform:scaleY(.5)}to{transform:scaleY(1.35)}}
 @media (hover:hover) {
-  .top nav button:hover:after{transform:scaleX(1)}
+  .top nav a:hover:after{transform:scaleX(1)}
   .glass:is(button):hover{background:#ffffff35;border-color:#fff}
   .solid:hover{transform:translateY(-3px);background:#fff5da}
   .pill:hover .forward{transform:translate(2px,-2px)}
@@ -96,7 +96,7 @@ button:active{scale:.98}
   .top{gap:16px}
   h1{font-size:min(12vw,14vh)}
   .intro{margin-left:0}
-  .top nav button{font-size:13px}
+  .top nav a{font-size:13px}
 }
 @media(max-width:840px){
   .top nav{display:none}
@@ -215,7 +215,7 @@ dialog.closing::backdrop{animation:exit-fade .29s ease both}
   padding:clamp(18px,5dvh,60px) var(--pad) calc(max(24px,5dvh) + env(safe-area-inset-bottom))}
 #contents>*{flex-shrink:0}
 #panel-title{outline:none}
-.display,.chapter,.places h3,.house-desc h3{font:500 clamp(38px,12.6cqw,68px)/1.07 var(--display);letter-spacing:-.043em}
+.display,.chapter,.places h3{font:500 clamp(38px,12.6cqw,68px)/1.07 var(--display);letter-spacing:-.043em}
 .display{margin-bottom:clamp(22px,4.5dvh,48px)}
 .desc{font-size:clamp(15px,3.8cqw,19px);font-weight:400;line-height:1.55;letter-spacing:-.014em;color:#e3eaf1;margin-bottom:24px}
 .filled{background:var(--white);color:var(--ink);width:100%;font-size:16px;height:56px;gap:16px;border-radius:12px}
@@ -236,10 +236,10 @@ dialog.closing::backdrop{animation:exit-fade .29s ease both}
 .stops,.secondary{display:flex;align-items:center}
 .stops{margin-block:auto;flex-direction:column;gap:1dvh}
 .secondary{margin-bottom:3dvh;flex-flow:row wrap;justify-content:center;gap:2dvh 7cqw}
-[data-view=menu] nav button{overflow:hidden;text-align:left;transition:color .25s}
+[data-view=menu] nav a{overflow:hidden;text-align:left;transition:color .25s}
 [data-view=menu] nav span{display:block;transform-origin:0 100%;padding-block:.09em .13em;padding-right:.09em}
 .chapter{font-size:min(13.45cqw,65px);white-space:nowrap;margin-left:-.035em}
-.secondary button{font-size:clamp(14px,4.3cqw,20px);min-height:44px;letter-spacing:-.022em;font-weight:420}
+.secondary a{display:grid;align-items:center;font-size:clamp(14px,4.3cqw,20px);min-height:44px;letter-spacing:-.022em;font-weight:420}
 .secondary [data-panel=guide]{width:100%;text-align:center;font:400 min(7.5cqw,38px)/1.8 Signature,cursive;letter-spacing:0;color:var(--honey);transform:rotate(-4deg);margin:14px 0 0}
 
 /* Direct contacts */
@@ -389,7 +389,7 @@ dialog.closing::backdrop{animation:exit-fade .29s ease both}
 @media(hover:hover){
   .bar .circle:hover,.copy:hover{background:#ffffff24}
   .filled:hover{background:var(--honey)}
-  #drawer nav button:hover,.places h3 button:hover,.call-line:hover .digits{color:var(--honey)}
+  #drawer nav a:hover,.places h3 button:hover,.call-line:hover .digits{color:var(--honey)}
   .strip button:hover img{transform:scale(1.05)}
 }
 @media(max-width:840px){
@@ -411,7 +411,7 @@ dialog.closing::backdrop{animation:exit-fade .29s ease both}
 }
 @media(max-height:740px){
   #contents{padding-top:2dvh;padding-bottom:calc(2dvh + env(safe-area-inset-bottom))}
-  .house-img{height:36dvh}
+
   .display{margin-bottom:19px}
   .book{gap:2.55dvh;margin-bottom:18px}
   .bar{margin-top:calc(12px + env(safe-area-inset-top))}
@@ -432,7 +432,7 @@ dialog.closing::backdrop{animation:exit-fade .29s ease both}
   .chapter{font-size:min(6.7cqw,14dvh)}
   .secondary{flex-direction:column;margin:0}
   .secondary [data-panel=guide]{font-size:4cqw;margin:0}
-  .secondary button{font-size:16px}
+  .secondary a{display:grid;align-items:center;font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after,dialog::backdrop{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}

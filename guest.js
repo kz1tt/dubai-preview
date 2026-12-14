@@ -5,38 +5,7 @@
   const asset = key => window.resortMedia?.[key] || 'assets/'+key+'.webp';
   const image = (key,alt='') => '<img src="'+asset(key)+'" alt="'+alt+'">';
   const drawer=$('#drawer'), contents=$('#contents'), box=$('#lightbox');
-  const media={
-    two:'Дом № 2 зимой', table:'Столовая в доме № 2', three:'Дом № 3', green:'Бильярд в доме № 3',
-    four:'Гостиная в доме № 4', birches:'Дом № 9 в берёзах', kitchen:'Кухня в доме № 9',
-    billiard:'Бильярдная', hunting:'Охотничий дом', bridge:'Подвесной мост в парке', lake:'У озера',
-    gate:'Въезд в комплекс', hall:'Банкетный зал', houses:'Гостевые дома', family:'На экскурсии в автомузее',
-    cars:'Коллекция ретроавтомобилей', tennis:'Теннисный корт'
-  };
-  const photos=['two','birches','bridge','lake','hall','family','cars','houses','kitchen','gate'];
-  // Public contact links from the resort website. Confirm routing with the operators before launch.
-  const booking='+7 937 528-08-36', office='+7 960 048-54-66';
-  const services={
-    houses:{name:'Гостевые дома',tel:booking,desc:'Уточните свободные даты, время заезда и стоимость проживания.'},
-    hall:{name:'Банкетный зал',tel:booking,photos:['hall'],desc:'Панорамные окна и зал до 120 гостей. С администратором можно обсудить дату, рассадку и меню для банкета или фуршета.'},
-    museum:{name:'Автомузей',tel:office,photos:['family','cars'],desc:'В коллекции собраны советские и американские ретроавтомобили. Для детей есть гоночный симулятор. Время экскурсии уточните у администратора комплекса.'},
-    pool:{name:'Открытый бассейн',tel:'+7 960 067-66-76',desc:'Бассейн работает летом. По этому номеру можно узнать дату открытия, часы работы и стоимость входа.'},
-    sport:{name:'Спорткомплекс',tel:'+7 996 909-77-70',messenger:true,photos:['tennis'],desc:'Напишите администратору, чтобы забронировать корт или узнать расписание крытого бассейна и тренажёрного зала.'},
-    farm:{name:'Ферма гномов',tel:'+7 927 048-25-25',desc:'Планируете поездку с детьми? На ферме подскажут часы работы и условия посещения.'},
-    park:{name:'Парк Чингисхан',photos:['bridge','lake'],desc:'Пройдите по освещённым дорожкам к подвесным мостам и спуститесь к роднику. У озера можно остановиться на отдых. В парке есть детская площадка.'}
-  };
-  // Primary and extra beds are separate. Dining seats don't count towards sleeping capacity.
-  const houses=[
-    {key:'2', beds:4, extra:2, photos:['two','table'], feature:'Бильярд и стол на 8 человек',
-      detail:'За столом на кухне поместятся восемь человек. В доме есть бильярд, во дворе — мангал.'},
-    {key:'3', beds:4, extra:2, photos:['three','green'], feature:'Бильярд и стол на 10 человек',
-      detail:'За столом можно собраться вдесятером. В доме есть бильярд, во дворе — мангал.'},
-    {key:'4', beds:12, extra:2, photos:['four'], feature:'Баня входит в стоимость',
-      detail:'Шесть двуспальных кроватей. Во дворе беседка и мангал. Баня входит в стоимость.'},
-    {key:'9', beds:6, extra:2, photos:['birches','kitchen'], feature:'Бильярд и парковка у дома',
-      detail:'В доме есть кухня и бильярд. Рядом с домом можно поставить машину и приготовить ужин на мангале.'},
-    {key:'deer', beds:6, extra:6, photos:['hunting'], feature:'Баня и стол на 15 человек',
-      detail:'Два этажа и большой стол на пятнадцать человек. Баня входит в стоимость.'}
-  ].map(h=>({...h,capacity:h.beds+h.extra,name:h.key==='deer'?'Охотничий дом':'Дом № '+h.key}));
+  const {media,photos,services,houses,primary,guide}=window.resortCatalog;
   let cabin=0, spot='park', partySize=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const wrap=i=>(i+houses.length)%houses.length;
@@ -44,12 +13,12 @@
   function itinerary(){
     return '<h2 id="panel-title" class="accessible" tabindex="-1">Меню</h2>'+
       '<nav class="stops" aria-label="Направления">'+
-      ['houses','hall','museum'].map(key=>
-        '<button class="chapter" data-panel="'+key+'"><span>'+services[key].name+'</span></button>').join('')+
+      primary.map(key=>
+        '<a class="chapter" href="#'+address(key)+'" data-panel="'+key+'"><span>'+services[key].name+'</span></a>').join('')+
       '</nav><nav class="secondary" aria-label="Для гостей">'+
-      '<button data-panel="guide"><span>Гид по комплексу</span></button>'+
-      '<button data-panel="gallery"><span>Фотографии</span></button>'+
-      '<button data-panel="route"><span>Как добраться</span></button></nav>';
+      '<a href="#'+address('guide')+'" data-panel="guide"><span>Гид по комплексу</span></a>'+
+      '<a href="#gallery" data-panel="gallery"><span>Фотографии</span></a>'+
+      '<a href="#route" data-panel="route"><span>Как добраться</span></a></nav>';
   }
   const linkTo=item=>(item.messenger?'https://max.ru/chat/':'tel:+')+item.tel.replace(/\D/g,'');
   const external='target="_blank" rel="noopener noreferrer"';
@@ -68,7 +37,7 @@
   }
   function fieldGuide(){
     return title('Гид по комплексу')+'<div class="places">'+
-      ['park','sport','pool','farm'].map(key=>{
+      guide.map(key=>{
         const {name,desc,tel,messenger,photos}=services[key];
         const call=tel?'<a href="'+linkTo(services[key])+'" '+(messenger?external:'')+'>'+(messenger?'Написать в MAX':icon('phone')+tel)+'</a>':'';
         const album=photos?'<button data-photos="'+photos.join(',')+'" data-index="0">'+icon('photo')+'Фотографии</button>':'';
@@ -194,6 +163,7 @@
     if(dest===cabin)return;
     showNextSlide(dest,sign,fraction,true);
     cabin=dest;
+    syncAddress();
     const selected=houses[cabin];
     for(const btn of contents.querySelectorAll('[data-unit]')){
       btn.setAttribute('aria-pressed',String(Number(btn.dataset.unit)===cabin));
@@ -224,7 +194,7 @@
   function compareBook(){
     return '<div class="ledger">'+title('Сравнить дома')+
       '<div class="party"><label for="party-size">Сколько вас?</label><output for="party-size">'+(partySize?guestCount(partySize):'Все дома')+'</output>'+
-      '<input type="range" min="0" max="14" step="1" value="'+partySize+'" id="party-size" aria-valuetext="'+(partySize?guestCount(partySize):'Все дома')+'" style="--pct:'+partySize*100/14+'%"></div>'+
+      '<input type="range" min="0" max="'+maxParty+'" step="1" value="'+partySize+'" id="party-size" aria-valuetext="'+(partySize?guestCount(partySize):'Все дома')+'" style="--pct:'+partySize*100/maxParty+'%"></div>'+
       '<div class="choices" aria-live="polite">'+options()+'</div></div>';
   }
   contents.addEventListener('input',e=>{
@@ -233,10 +203,11 @@
     const output=partySize?guestCount(partySize):'Все дома';
     $('.party output').value=output;
     e.target.setAttribute('aria-valuetext',output);
-    e.target.style.setProperty('--pct',partySize*100/14+'%');
+    e.target.style.setProperty('--pct',partySize*100/maxParty+'%');
     $('.choices').innerHTML=options();
+    syncAddress();
   });
-  let history=[], active, opener, innerFocus, album=[], index=0, swipeStart=null;
+  let active, opener, innerFocus, album=[], index=0, swipeStart=null;
   const title = text => '<h2 class="display" id="panel-title" tabindex="-1">'+text+'</h2>';
   const para = text => '<p class="desc">'+text+'</p>';
   const action = (label,to) => '<button class="pill filled" data-panel="'+to+'">'+label+icon('diagonal')+'</button>';
@@ -264,43 +235,145 @@
     const service=services[key];
     return title(service.name)+photoStrip(service.photos)+para(service.desc)+contact(service);
   }
-  function openPanel(key,back=false){
-    if(key==='gallery'){openAlbum(photos,0);return}
-    if(!drawer.open){
-      opener=document.activeElement;history=[];
-      drawer.showModal();
-    }else if(!back){
-      history.push({key:active,scroll:contents.scrollTop,focus:document.activeElement?.dataset.panel});
+  // A URL describes a destination. UI choices within a destination replace its
+  // current history entry, so Back never walks through slider or swipe steps.
+  const maxParty=Math.max(...houses.map(h=>h.capacity));
+  const homeTitle=document.title;
+  const destinations=new Map();
+  function register(path,view,label,details={},pictures=[]){
+    const page={path,view,label,...details};
+    destinations.set(path,page);
+    pictures.forEach((key,i)=>{
+      const photoPath=path+'/photo/'+(i+1);
+      destinations.set(photoPath,{...page,path:photoPath,label:media[key],pictures,photo:i});
+    });
+  }
+  register('',null,'');
+  register('menu','menu','Меню');
+  register('contacts','contacts','Контакты');
+  register('route','route','Как добраться',{},['gate']);
+  register('gallery',null,'Фотографии',{},photos);
+  register('houses','houses',services.houses.name,{cabin:0});
+  houses.forEach((h,i)=>{
+    const base='houses/'+h.key;
+    register(base,'houses',h.name,{cabin:i},h.photos);
+    register(base+'/contact','call-houses',h.name+' · Свободные даты',{cabin:i});
+  });
+  for(let n=0;n<=maxParty;n++){
+    register('houses/compare'+(n?'/'+n:''),'compare','Сравнить дома',{size:n});
+  }
+  for(const key of primary.filter(key=>key!=='houses')){
+    register(key,key,services[key].name,{},services[key].photos);
+  }
+  register('guide','guide','Гид по комплексу',{spot:'park'});
+  register('guide/all','guide','Гид по комплексу',{spot:null});
+  for(const key of guide){
+    register('guide/'+key,'guide',services[key].name,{spot:key},services[key].photos);
+  }
+  function address(key){
+    if(key==='houses')return 'houses/'+houses[cabin].key;
+    if(key==='compare')return 'houses/compare'+(partySize?'/'+partySize:'');
+    if(key==='call-houses')return address('houses')+'/contact';
+    if(key==='guide')return 'guide/'+(spot||'all');
+    return key||'';
+  }
+  let depth=0, closingAll=false;
+  const baseURL=location.href.split('#')[0];
+  const getPath=()=>location.hash.slice(1);
+  function save(path,replace,extra={}){
+    const page=destinations.get(path);
+    if(!page)return;
+    const state={resort:true,depth,path,...extra};
+    history[replace?'replaceState':'pushState'](state,'',baseURL+(path?'#'+path:''));
+    document.title=page.label?page.label+' — Дубай':homeTitle;
+  }
+  function syncAddress(){
+    const path=box.open?(active?address(active):'gallery')+'/photo/'+(index+1):address(active);
+    if(path!==getPath())save(path,true);
+  }
+  function visit(path){
+    if(!destinations.has(path)||path===getPath())return;
+    if(drawer.open&&!box.open){
+      save(getPath(),true,{scroll:contents.scrollTop,focus:document.activeElement?.dataset.panel});
     }
-    const last=back?history.pop():null;
-    active=last?.key||key;
-    drawer.dataset.view=active;
-    $('.bar .back').hidden=!history.length;
-    contents.innerHTML=render(active);
-    contents.scrollTop=last?.scroll||0;
-    const prev=last?.focus && (contents.querySelector('[data-panel="'+last.focus+'"]')||drawer.querySelector('.bar [data-panel="'+last.focus+'"]'));
-    drag=null;
-    if(active==='houses'){animateBook();preloadCabins()}
-    (prev||$('#panel-title')).focus({preventScroll:true});
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      if(active==='menu'){
-        contents.querySelectorAll('nav span').forEach((el,i)=>{
-          el.animate([{transform:'translateY(108%) rotate(3deg)'},{transform:'none'}],{delay:70+i*56,duration:560,fill:'backwards',easing:'cubic-bezier(.15,.7,.21,1)'});
-        });
-      }else if(active!=='houses')contents.animate([{opacity:0,transform:'translateX('+(back?-16:24)+'px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.18,.7,.21,1)'});
+    depth++;
+    save(path,false);
+    displayPage(destinations.get(path),false);
+  }
+  function openPanel(key){visit(key==='gallery'?'gallery/photo/1':address(key))}
+  function displayPage(page,back,state={}){
+    if(box.open&&!page.pictures)dismiss(box,innerFocus);
+    const sameView=drawer.open&&active===page.view&&
+      (page.cabin===undefined||page.cabin===cabin)&&(!('spot' in page)||page.spot===spot)&&
+      (page.size===undefined||page.size===partySize);
+    if(page.cabin!==undefined)cabin=page.cabin;
+    if(page.size!==undefined)partySize=page.size;
+    if('spot' in page)spot=page.spot;
+    if(!page.view){
+      if(drawer.open)dismiss(drawer,opener);
+      active=null;
+    }else if(!sameView||drawer.classList.contains('closing')){
+      if(!drawer.open){
+        opener=document.activeElement;
+        drawer.showModal();
+      }
+      drawer.classList.remove('closing');
+      active=page.view;
+      drawer.dataset.view=active;
+      $('.bar .back').hidden=depth===0&&!['call-houses','compare'].includes(active);
+      contents.innerHTML=render(active);
+      contents.scrollTop=state.scroll||0;
+      const prev=state.focus&&(contents.querySelector('[data-panel="'+state.focus+'"]')||drawer.querySelector('.bar [data-panel="'+state.focus+'"]'));
+      drag=null;
+      if(active==='houses'){animateBook();preloadCabins()}
+      (prev||$('#panel-title')).focus({preventScroll:true});
+      if(!reduced.matches){
+        if(active==='menu'){
+          contents.querySelectorAll('nav span').forEach((el,i)=>{
+            el.animate([{transform:'translateY(108%) rotate(3deg)'},{transform:'none'}],{delay:70+i*56,duration:560,fill:'backwards',easing:'cubic-bezier(.15,.7,.21,1)'});
+          });
+        }else if(active!=='houses')contents.animate([{opacity:0,transform:'translateX('+(back?-16:24)+'px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.18,.7,.21,1)'});
+      }
     }
+    if(page.pictures)openAlbum(page.pictures,page.photo);
+  }
+  function restore(){
+    const raw=getPath();
+    const entry=history.state;
+    const state=entry?.resort&&entry.path===raw?entry:{};
+    const back=state.depth<depth;
+    depth=state.depth||0;
+    let path=(!closingAll&&destinations.has(raw))?raw:'';
+    if(path==='gallery')path='gallery/photo/1';
+    if(path==='houses')path='houses/'+houses[0].key;
+    closingAll=false;
+    save(path,true,{scroll:state.scroll,focus:state.focus});
+    displayPage(destinations.get(path),back,state);
+  }
+  function returnPage(){
+    if(depth>0){history.back();return}
+    const path=box.open?address(active):['call-houses','compare'].includes(active)?address('houses'):'';
+    save(path,true);
+    displayPage(destinations.get(path),true);
+  }
+  function leave(){
+    if(!depth){save('',true);displayPage(destinations.get(''),true);return}
+    closingAll=true;
+    history.go(-depth);
   }
   async function dismiss(dialog,returnTo){
     if(dialog.classList.contains('closing')||!dialog.open)return;
     dialog.classList.add('closing');
     const transition=dialog.getAnimations().filter(a=>a.animationName?.includes('exit'));
     if(transition.length)await Promise.allSettled(transition.map(a=>a.finished));
+    if(!dialog.classList.contains('closing'))return;
     dialog.close();dialog.classList.remove('closing');
     if(returnTo?.isConnected && returnTo!==document.body)returnTo.focus({preventScroll:true});
   }
-  function closePanel(){dismiss(drawer,opener)}
+  function closePanel(){leave()}
   function showPhoto(step){
     index=(index+step+album.length)%album.length;
+    if(step)syncAddress();
     const key=album[index], frame=$('#frame');
     const img=new Image();
     img.alt=media[key];img.src=asset(key);
@@ -315,30 +388,37 @@
     $('.caption').textContent=media[key]+(album.length>1?'   ·   '+(index+1)+' / '+album.length:'');
   }
   function openAlbum(keys,idx){
-    album=keys;index=idx;innerFocus=document.activeElement;
-    $('#frame').replaceChildren();box.showModal();
+    album=keys;index=idx;
+    box.classList.remove('closing');
+    $('#frame').replaceChildren();
+    if(!box.open){innerFocus=document.activeElement;box.showModal()}
     for(const button of document.querySelectorAll('.filmbar button'))button.hidden=album.length<2;
     showPhoto(0);
   }
-  function closeAlbum(){dismiss(box,innerFocus)}
+  function closeAlbum(){returnPage()}
   for(const dialog of [drawer,box]) {
     const close=dialog===box?closeAlbum:closePanel;
     dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
     dialog.addEventListener('click',e=>{if(e.target===dialog)close()});
   }
   document.addEventListener('click',async e=>{
-    const button=e.target.closest('button');
+    const button=e.target.closest('button,a[data-panel]');
     if(!button)return;
+    if(button.matches('a')){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+      e.preventDefault();
+    }
     const {panel,go,photos,index,album,copy,unit}=button.dataset;
     if(photos&&ignoreTap&&button.closest('.room-window')&&e.detail!==0)return;
     if(button.dataset.pick!==undefined){
       cabin=Number(button.dataset.pick);
-      openPanel(null,true);
+      openPanel('houses');
       contents.querySelector('[data-unit="'+cabin+'"]').focus({preventScroll:true});
       return;
     }
     if(button.dataset.spot){
       spot=button.dataset.spot===spot?null:button.dataset.spot;
+      syncAddress();
       for(const entry of contents.querySelectorAll('[data-spot]')){
         const selected=entry.dataset.spot===spot;
         entry.setAttribute('aria-expanded',String(selected));
@@ -347,9 +427,9 @@
     }
     if(unit!==undefined)turnPage(Number(unit));
     if(panel)openPanel(panel);
-    if(go==='back'&&history.length)openPanel(null,true);
+    if(go==='back')returnPage();
     if(go==='close')closePanel();
-    if(photos)openAlbum(photos.split(','),Number(index));
+    if(photos)visit(address(active)+'/photo/'+(Number(index)+1));
     if(album==='close')closeAlbum();
     else if(album)showPhoto(album==='prev'?-1:1);
     if(copy){
@@ -417,4 +497,6 @@
     swipeStart=null;
   });
   $('#frame').addEventListener('click',e=>{if(e.target.id==='frame')closeAlbum()});
+  window.addEventListener('popstate',restore);
+  restore();
 })();
