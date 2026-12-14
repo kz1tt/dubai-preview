@@ -315,6 +315,7 @@
     }else if(!sameView||drawer.classList.contains('closing')){
       if(!drawer.open){
         opener=document.activeElement;
+        drawer.classList.toggle('from-page',scrollY>24);
         drawer.showModal();
       }
       drawer.classList.remove('closing');
@@ -409,6 +410,11 @@
       e.preventDefault();
     }
     const {panel,go,photos,index,album,copy,unit}=button.dataset;
+    if(button.dataset.scroll){
+      const target=button.dataset.scroll==='top'?$('.resort'):document.getElementById(button.dataset.scroll);
+      target?.scrollIntoView({behavior:reduced.matches?'auto':'smooth'});
+      return;
+    }
     if(photos&&ignoreTap&&button.closest('.room-window')&&e.detail!==0)return;
     if(button.dataset.pick!==undefined){
       cabin=Number(button.dataset.pick);

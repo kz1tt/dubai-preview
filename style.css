@@ -399,8 +399,8 @@ dialog.closing::backdrop{animation:exit-fade .29s ease both}
   #drawer[open]{animation:fade .34s ease-out both}
   #drawer[open].closing{animation:exit-fade .26s ease both}
   .resort>:is(.intro,.bottom,.top){animation-fill-mode:backwards;transition:opacity .26s ease,translate .45s var(--ease)}
-  .resort:has(~ #drawer[open]:not(.closing))>:is(.intro,.bottom){opacity:0;translate:0 -16px}
-  .resort:has(~ #drawer[open]:not(.closing))>.top{opacity:0}
+  body:has(#drawer[open]:not(.closing)) .resort>:is(.intro,.bottom){opacity:0;translate:0 -16px}
+  body:has(#drawer[open]:not(.closing)) .resort>.top{opacity:0}
   [data-view=menu] .bar{margin:calc(21px + env(safe-area-inset-top)) var(--side) 0;min-height:41px}
   [data-view=houses] .drawer-inner{background:var(--base)}
   .filled{font-size:15px;height:52px}
@@ -437,4 +437,61 @@ dialog.closing::backdrop{animation:exit-fade .29s ease both}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after,dialog::backdrop{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
   .vista{transform:none}
+}
+
+/* The home page continues underneath the winter cover. */
+html{scrollbar-gutter:stable}
+body:has(dialog[open]){overflow:hidden}
+#drawer.from-page::backdrop{background:#07192de8;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.descend,.read-on,.site-end nav,.site-end{display:flex;align-items:center}
+.descend{gap:10px;font-size:clamp(13px,1.1vw,18px);font-weight:420;min-height:42px}
+.descend .icon{transform:rotate(90deg);animation:beckon 2.8s ease-in-out infinite}
+@keyframes beckon{50%{translate:0 5px}}
+.bottom .controls{width:auto;margin-left:auto}
+.chapters{background:#f5f4ee;color:var(--ink);--gutter:clamp(24px,8vw,180px);overflow:clip}
+.chapters h2{margin:0;font:500 min(7.7vw,138px)/.93 var(--display);letter-spacing:-.043em}
+.story-block p{margin:clamp(18px,2.1vw,40px) 0 0;max-width:32ch;font-size:clamp(16px,1.37vw,24px);letter-spacing:-.015em;line-height:1.55;font-weight:410}
+.stay{display:grid;grid-template-columns:37fr 55fr;align-items:center;gap:8%;padding:var(--gutter)}
+.story-image{display:block;position:relative;overflow:hidden}
+.stay .story-image{aspect-ratio:1.12}
+.story-image img,.walk>img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
+.read-on{width:fit-content;gap:18px;font-size:clamp(16px,1.28vw,23px);margin-top:clamp(25px,3vw,54px);min-height:44px;border-bottom:1px solid currentColor}
+.read-on .icon,.venues .icon{transition:transform .4s var(--ease)}
+.venues{display:grid;grid-template-columns:1fr 1fr;gap:6.5vw;padding:0 var(--gutter) var(--gutter)}
+.venues h2{font-size:min(4.95vw,92px);margin-top:2.2vw}
+.venues .icon{width:.55em;height:.55em;vertical-align:baseline;stroke-width:1.2}
+.venues .story-image{aspect-ratio:1.5}
+.venues p{margin-top:16px;max-width:40ch}
+.walk{position:relative;isolation:isolate;min-height:60svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8vw var(--gutter);color:var(--white);background:var(--base)}
+.walk>img,.walk::before{position:absolute;inset:0;z-index:-2;object-position:50% 62%}
+.walk::before{content:"";z-index:-1;background:#041e32a6}
+.walk p{max-width:42ch}
+.site-end{padding:clamp(40px,6vw,108px) var(--side);justify-content:space-between}
+.site-end nav{gap:4vw;font-size:clamp(16px,1.25vw,23px)}
+.site-end button{width:44px;height:44px;transform:rotate(-90deg)}
+.site-end nav a{padding:10px 0}
+.story-block.revealing{animation:appear .96s var(--ease) both}
+@keyframes appear{from{opacity:0;transform:translateY(38px)}to{opacity:1;transform:none}}
+@media(hover:hover){
+  .story-image:hover img{transform:scale(1.05)}
+  .read-on:hover .icon,.venues a:hover .icon{transform:translate(3px,-3px)}
+  .site-end a:hover{color:var(--honey)}
+}
+@media(max-width:760px){
+  .chapters{--gutter:6.4vw}
+  .stay,.venues{display:flex;flex-direction:column;align-items:stretch}
+  .stay{gap:26px;padding-block:60px 75px}
+  .chapters h2{font-size:clamp(44px,12.4vw,82px);line-height:1.04}
+  .stay h2 br{display:none}
+  .stay h2 br:after{content:" "}
+  .stay .story-image{order:-1;aspect-ratio:1.26}
+  .story-block p{max-width:36ch;line-height:1.48;margin-top:12px}
+  .read-on{margin-top:15px}
+  .venues{gap:64px;padding-bottom:70px}
+  .venues h2{margin-top:24px;font-size:clamp(36px,10.8vw,79px)}
+  .walk{min-height:58svh}
+  .walk p{max-width:24ch}
+  .site-end{display:grid;grid-template-columns:1fr auto;gap:24px}
+  .site-end nav{grid-row:2;grid-column:span 2;align-items:start;gap:0;flex-direction:column}
+  .site-end button{grid-area:1/2}
 }

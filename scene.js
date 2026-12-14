@@ -106,14 +106,25 @@
     }
     frame=requestAnimationFrame(drawFrame);
   }
+  let coverVisible=true;
   function run(){
-    live=!document.hidden && !reduce.matches && !document.querySelector('dialog[open]:not([data-view="menu"])');
+    live=coverVisible && !document.hidden && !reduce.matches && !document.querySelector('dialog[open]:not([data-view="menu"])');
     cancelAnimationFrame(frame);
     if(live){previous=performance.now();frame=requestAnimationFrame(drawFrame)}
     if(reduce.matches){
       sky.clearRect(0,0,width,height);
       vista.style.transform='none';
     } else vista.style.removeProperty('transform');
+  }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{coverVisible=entry.isIntersecting;run()}).observe($('.resort'));
+    const reveal=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){
+        if(!reduce.matches)entry.target.classList.add('revealing');
+        reveal.unobserve(entry.target);
+      }
+    },{threshold:.08});
+    for(const block of document.querySelectorAll('.story-block'))reveal.observe(block);
   }
   document.addEventListener('visibilitychange',run);
   reduce.addEventListener('change',run);

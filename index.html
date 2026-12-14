@@ -14,10 +14,10 @@
   <meta property="og:url" content="https://kz1tt.github.io/dubai-preview/">
   <link rel="icon" href="assets/dubai.svg">
   <link rel="preload" href="assets/winter.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script defer src="catalog.js?v=6"></script>
-  <script defer src="guest.js?v=6"></script>
-  <script defer src="scene.js?v=4"></script>
+  <script defer src="guest.js?v=7"></script>
+  <script defer src="scene.js?v=7"></script>
 </head>
 <body>
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -82,7 +82,8 @@
     <symbol id="check" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5"/></symbol>
     <symbol id="photo" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 18 5-5 4 4 5-6 5 6"/></symbol>
   </svg>
-  <main class="resort">
+  <main>
+  <div class="resort">
     <div class="panorama" aria-hidden="true">
       <div class="vista">
         <img id="winter" src="assets/winter.webp" fetchpriority="high" alt="">
@@ -141,20 +142,59 @@
       </div>
     </section>
     <footer class="bottom">
+      <button class="descend" data-scroll="chapters"><svg class="icon"><use href="#arrow"/></svg>О комплексе</button>
       <div class="controls">
         <button class="sound circle glass" aria-label="Звуки природы" aria-pressed="false" title="Включить звуки природы">
           <span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         </button>
       </div>
     </footer>
+  </div>
+  <div class="chapters" id="chapters">
+    <section class="stay story-block" id="stay">
+      <div class="stay-text">
+        <h2>Гостевые <br>дома</h2>
+        <p>Вдвоём или всей компанией? Сравните дома по числу спальных мест и посмотрите, что есть внутри.</p>
+        <a class="read-on" href="#houses/compare" data-panel="compare">Сравнить дома <svg class="icon"><use href="#diagonal"/></svg></a>
+      </div>
+      <a class="story-image" href="#houses" data-panel="houses" aria-label="Выбрать дом"><img src="assets/two.webp" loading="lazy" alt="Деревянный дом среди заснеженных елей"></a>
+    </section>
+    <div class="venues">
+      <section class="story-block">
+        <a class="story-image" href="#hall" data-panel="hall" aria-label="Открыть банкетный зал"><img src="assets/hall.webp" loading="lazy" alt="Сервировка в банкетном зале"></a>
+        <h2><a href="#hall" data-panel="hall">Банкетный зал <svg class="icon"><use href="#diagonal"/></svg></a></h2>
+        <p>Свадьбы и семейные праздники в зале с панорамными окнами.</p>
+      </section>
+      <section class="story-block">
+        <a class="story-image" href="#museum" data-panel="museum" aria-label="Открыть автомузей"><img src="assets/cars.webp" loading="lazy" alt="Автомобили в коллекции музея"></a>
+        <h2><a href="#museum" data-panel="museum">Автомузей <svg class="icon"><use href="#diagonal"/></svg></a></h2>
+        <p>Коллекция советских и американских автомобилей. Для детей есть гоночный симулятор.</p>
+      </section>
+    </div>
+    <section class="walk story-block" id="grounds">
+      <img src="assets/bridge.webp" alt="" loading="lazy">
+      <h2>Гид по комплексу</h2>
+      <p>Парк, бассейны, теннисный корт и ферма.</p>
+      <a class="read-on" href="#guide" data-panel="guide">Куда сходить <svg class="icon"><use href="#diagonal"/></svg></a>
+    </section>
+  </div>
   </main>
+  <footer class="site-end" id="visit">
+    <img class="brand" src="assets/dubai.svg" alt="Дубай">
+    <nav aria-label="Контакты и дорога">
+      <a href="#contacts" data-panel="contacts">Контакты</a>
+      <a href="#route" data-panel="route">Как добраться</a>
+      <a href="#gallery" data-panel="gallery">Фотографии</a>
+    </nav>
+    <button data-scroll="top" aria-label="Наверх"><svg class="icon"><use href="#arrow"/></svg></button>
+  </footer>
   <dialog id="drawer" aria-labelledby="panel-title">
     <div class="drawer-inner">
       <div class="bar">
         <img class="nav-logo brand" src="assets/dubai.svg" alt="Дубай">
         <button class="pill glass contact" data-panel="contacts"><svg class="icon"><use href="#phone"/></svg>Связаться</button>
         <button aria-label="Назад" class="circle back" data-go="back"><svg class="icon"><use href="#arrow"/></svg></button>
-        <button class="compare-toggle" data-panel="compare"><svg class="icon"><use href="#compare"/></svg>Сравнить дома</button>
+        <button class="compare-toggle" data-panel="compare"><svg class="icon"><use href="#houses/compare"/></svg>Сравнить дома</button>
         <button aria-label="Закрыть" class="circle close" data-go="close" autofocus><svg class="icon"><use href="#close"/></svg></button>
       </div>
       <div id="contents"></div>
