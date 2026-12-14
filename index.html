@@ -14,9 +14,9 @@
   <meta property="og:url" content="https://kz1tt.github.io/dubai-preview/">
   <link rel="icon" href="assets/dubai.svg">
   <link rel="preload" href="assets/winter.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=w3">
-  <script defer src="guest.js"></script>
-  <script defer src="scene.js?v=w2"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="guest.js?v=4"></script>
+  <script defer src="scene.js?v=4"></script>
 </head>
 <body>
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -27,12 +27,6 @@
     <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="menu" viewBox="0 0 24 24"><path d="M3 9h18M3 15h18"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
-    <symbol id="home" viewBox="0 0 24 24"><path d="m1.5 11 10.5-9 10.5 9M4 9v12h16V9M10 21v-7h4v7"/></symbol>
-    <symbol id="event" viewBox="0 0 24 24"><path d="M2 17h20M4 17a8 8 0 0 1 16 0M3.5 20h17M12 9V6M10 5h4"/></symbol>
-    <symbol id="car" viewBox="0 0 24 24"><path d="M2 18v-5l2-3 2-5h12l2 5 2 3v5ZM4 10h16M4 18v2h2v-2m12 0v2h2v-2M5 14h2m10 0h2"/></symbol>
-    <symbol id="pool" viewBox="0 0 24 24"><path d="M2 15q2.5 2.5 5 0t5 0 5 0 5 0M2 20q2.5 2.5 5 0t5 0 5 0 5 0M6 13V5a2 2 0 0 1 4 0m5 8V5a2 2 0 0 1 4 0M6 8h9M6 11.5h9"/></symbol>
-    <symbol id="sport" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12A10 10 0 0 0 12 2m0 20a10 10 0 0 1 10-10"/></symbol>
-    <symbol id="leaf" viewBox="0 0 24 24"><path d="M5 17C-1 5 13 6 21 2c1 10-1 21-14 17M2 22l13-12"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2h1"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5"/></symbol>
     <symbol id="photo" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 18 5-5 4 4 5-6 5 6"/></symbol>
@@ -106,6 +100,8 @@
   <dialog id="drawer" aria-labelledby="panel-title">
     <div class="drawer-inner">
       <div class="bar">
+        <img class="nav-logo brand" src="assets/dubai.svg" alt="Дубай">
+        <button class="pill glass contact" data-panel="contacts"><svg class="icon"><use href="#phone"/></svg>Связаться</button>
         <button aria-label="Назад" class="circle back" data-go="back"><svg class="icon"><use href="#arrow"/></svg></button>
         <button aria-label="Закрыть" class="circle close" data-go="close" autofocus><svg class="icon"><use href="#close"/></svg></button>
       </div>

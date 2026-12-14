@@ -107,7 +107,7 @@
     frame=requestAnimationFrame(drawFrame);
   }
   function run(){
-    live=!document.hidden && !reduce.matches && !document.querySelector('dialog[open]');
+    live=!document.hidden && !reduce.matches && !document.querySelector('dialog[open]:not([data-view="menu"])');
     cancelAnimationFrame(frame);
     if(live){previous=performance.now();frame=requestAnimationFrame(drawFrame)}
     if(reduce.matches){
@@ -118,7 +118,7 @@
   document.addEventListener('visibilitychange',run);
   reduce.addEventListener('change',run);
   const observer=new MutationObserver(run);
-  for (const dialog of document.querySelectorAll('dialog')) observer.observe(dialog,{attributes:true,attributeFilter:['open']});
+  for (const dialog of document.querySelectorAll('dialog')) observer.observe(dialog,{attributes:true,attributeFilter:['open','data-view']});
   run();
   window.addEventListener('pointermove',e=>{
     if(!live)return;
