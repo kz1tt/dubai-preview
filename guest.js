@@ -24,14 +24,23 @@
     farm:{name:'Ферма гномов',tel:'+7 927 048-25-25',desc:'Планируете поездку с детьми? На ферме подскажут часы работы и условия посещения.'},
     park:{name:'Парк Чингисхан',photos:['bridge','lake'],desc:'Пройдите по освещённым дорожкам к подвесным мостам и спуститесь к роднику. У озера можно остановиться на отдых. В парке есть детская площадка.'}
   };
+  // Primary and extra beds are separate. Dining seats don't count towards sleeping capacity.
   const houses=[
-    ['Дом № 2',6,'Четыре основных и два дополнительных спальных места. За столом поместятся восемь человек. Есть бильярд, кухня и зона для мангала.',['two','table']],
-    ['Дом № 3',6,'Четыре основных и два дополнительных спальных места. За столом можно собраться вдесятером. В доме есть бильярд, на улице — мангал.',['three','green']],
-    ['Дом № 4',14,'Шесть двуспальных кроватей и два дополнительных места. Во дворе есть летняя беседка и зона для мангала. Баня включена в стоимость.',['four']],
-    ['Дом № 9',8,'Шесть основных и два дополнительных спальных места. В доме есть кухня и бильярд, рядом с домом — мангал и парковка.',['birches','kitchen']],
-    ['Охотничий дом',12,'Два этажа, шесть основных и шесть дополнительных спальных мест. За столом можно разместить до 15 гостей. Баня включена в стоимость.',['hunting']]
-  ];
-  let cabin=0, swipe=null, spot='park';
+    {key:'2', beds:4, extra:2, photos:['two','table'], feature:'Бильярд и стол на 8 человек',
+      detail:'За столом на кухне поместятся восемь человек. В доме есть бильярд, во дворе — мангал.'},
+    {key:'3', beds:4, extra:2, photos:['three','green'], feature:'Бильярд и стол на 10 человек',
+      detail:'За столом можно собраться вдесятером. В доме есть бильярд, во дворе — мангал.'},
+    {key:'4', beds:12, extra:2, photos:['four'], feature:'Баня входит в стоимость',
+      detail:'Шесть двуспальных кроватей. Во дворе беседка и мангал. Баня входит в стоимость.'},
+    {key:'9', beds:6, extra:2, photos:['birches','kitchen'], feature:'Бильярд и парковка у дома',
+      detail:'В доме есть кухня и бильярд. Рядом с домом можно поставить машину и приготовить ужин на мангале.'},
+    {key:'deer', beds:6, extra:6, photos:['hunting'], feature:'Баня и стол на 15 человек',
+      detail:'Два этажа и большой стол на пятнадцать человек. Баня входит в стоимость.'}
+  ].map(h=>({...h,capacity:h.beds+h.extra,name:h.key==='deer'?'Охотничий дом':'Дом № '+h.key}));
+  let cabin=0, spot='park', partySize=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const wrap=i=>(i+houses.length)%houses.length;
+  const guestCount=n=>n===1?'1 гость':n>=2&&n<=4?n+' гостя':n+' гостей';
   function itinerary(){
     return '<h2 id="panel-title" class="accessible" tabindex="-1">Меню</h2>'+
       '<nav class="stops" aria-label="Направления">'+
@@ -67,31 +76,166 @@
           '<div id="info-'+key+'" class="more" '+(spot===key?'':'inert')+'><div>'+para(desc)+'<div class="ways">'+album+call+'</div></div></div></section>';
       }).join('')+'</div><button class="find" data-panel="contacts">'+icon('phone')+'Все контакты</button>';
   }
-  function houseCard(){
-    const [name,capacity,desc,pics]=houses[cabin];
-    return '<button class="house-img" data-photos="'+pics.join(',')+'" data-index="0" aria-label="Открыть фотографии. '+name+'">'+
-      image(pics[0],name)+'<span>'+icon('photo')+' '+pics.length+'</span></button>'+
-      '<article class="house-desc"><div><h3>'+name+'</h3><span>до '+capacity+' гостей</span></div>'+
-      para(desc)+'</article>';
+  function keyFob(h,i){
+    const stamp=h.key==='deer'?'<use href="#stag"/>':'<text x="40" y="'+(h.key==='2'?81:77)+'">'+h.key+'</text>';
+    return '<button class="room-key" data-unit="'+i+'" aria-label="'+h.name+', до '+h.capacity+' гостей" aria-pressed="'+(i===cabin)+'">'+
+      '<svg class="pendant" viewBox="0 0 80 124" aria-hidden="true">'+
+        '<path d="M37 38C15 32 26 10 40 10S61 36 42 39" fill="none" stroke="#50321d" stroke-width="4"/>'+
+        '<path d="M37 38C15 32 26 10 40 10S61 36 42 39" fill="none" stroke="url(#ring)" stroke-width="2.8"/>'+
+        '<use href="#charm"/><use class="gold" href="#silhouette" fill="url(#satin)" transform="translate(2.4 4.2) scale(.94)"/>'+
+        '<g class="engraving"><use href="#trim"/>'+stamp+'</g>'+
+        '<g clip-path="url(#enamel)"><path class="glint" fill="url(#shine)" d="M-20 1H100V37H-20Z"/></g>'+
+        '<path d="M40 38C60 37 59 10 40 10" fill="none" stroke="#5b3e23" stroke-width="4.3" stroke-linecap="round"/>'+
+        '<path d="M40 37C60 36 59 9 40 9" fill="none" stroke="url(#ring)" stroke-width="3" stroke-linecap="round"/>'+
+      '</svg><svg class="peg" viewBox="0 0 80 24" aria-hidden="true"><circle cx="40" cy="12" r="8" fill="#221415"/><circle cx="40" cy="11" r="7.5" fill="url(#stud)"/></svg>'+
+      '<span>'+h.capacity+' мест</span></button>';
+  }
+  function cabinPicture(i){
+    const h=houses[i];
+    return '<div class="exposure" data-slide="'+i+'">'+image(h.photos[0],media[h.photos[0]])+'</div>';
+  }
+  function caption(h){
+    return icon('expand')+'<span>'+(h.photos.length===1?'Фото':'Все фото ('+h.photos.length+')')+'</span>';
+  }
+  function description(h){
+    return '<div class="room-name"><h3 class="'+(h.key==='deer'?'long':'')+'">'+h.name+'</h3>'+
+      '<p class="capacity">до '+h.capacity+' гостей</p></div>'+
+      '<p class="room-spec">'+h.beds+' основных '+(h.beds===4?'места':'мест')+' и '+h.extra+' дополнительных</p>'+
+      '<p class="room-detail">'+h.detail+'</p>';
   }
   function houseBook(){
-    return '<h2 class="accessible" id="panel-title" tabindex="-1">Гостевые дома</h2>'+
-      '<div class="units" role="group" aria-label="Выбрать дом">'+['№ 2','№ 3','№ 4','№ 9','Охотничий'].map((label,i)=>
-        '<button data-unit="'+i+'" aria-pressed="'+(i===cabin)+'">'+label+'<small>'+houses[i][1]+' мест</small></button>').join('')+'</div>'+
-      '<div class="folio" aria-live="polite">'+houseCard()+'</div><div class="hold">'+action('Узнать свободные даты','call-houses')+'</div>';
+    const h=houses[cabin];
+    return '<h2 id="panel-title" class="accessible" tabindex="-1">Гостевые дома</h2>'+
+      '<div class="room-scene">'+
+        '<div class="room-window">'+
+          '<div class="exposures">'+cabinPicture(cabin)+'</div>'+
+          '<button class="open-photos" data-photos="'+h.photos.join(',')+'" data-index="0" aria-label="Открыть фотографии. '+h.name+'">'+caption(h)+'</button>'+
+        '</div>'+
+        '<div class="room-panel">'+
+          '<article class="room-story" aria-live="polite" aria-atomic="true">'+description(h)+'</article>'+
+          '<div class="rack" role="group" aria-label="Выбрать дом по номеру">'+houses.map(keyFob).join('')+'</div>'+
+          '<div class="hold">'+action('Узнать свободные даты','call-houses')+'</div>'+
+        '</div>'+
+      '</div>';
   }
-  function turnPage(next){
-    if(active!=='houses'||next===cabin)return;
-    const diff=Math.sign(next-cabin);
-    cabin=(next+houses.length)%houses.length;
-    for(const btn of contents.querySelectorAll('[data-unit]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.unit)===cabin));
-    const folio=$('.folio');
-    folio.innerHTML=houseCard();
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    const opts={duration:590,easing:'cubic-bezier(.15,.83,.26,1)'};
-    folio.querySelector('img').animate([{opacity:.55,transform:'scale(1.09) translateX('+diff*3+'%)'},{opacity:1,transform:'none'}],opts);
-    folio.querySelector('article').animate([{opacity:0,transform:'translateX('+diff*28+'px)'},{opacity:1,transform:'none'}],opts);
+  const motionEase='cubic-bezier(.17,.8,.25,1)';
+  function swing(el,angle,delay=0){
+    if(reduced.matches)return;
+    const tag=el.querySelector('.pendant');
+    tag.getAnimations().forEach(a=>a.cancel());
+    const from=parseFloat(tag.dataset.angle)||0;
+    const frames=[];
+    for(let i=0;i<=60;i++){
+      const t=i/60;
+      const rotation=(angle*Math.sin(t*14.5)+from*Math.cos(t*14.5))*Math.exp(-4.3*t)*(1-t**4);
+      frames.push({transform:'rotate('+rotation+'deg)'});
+    }
+    tag.animate(frames,{duration:1250,delay});
+    tag.style.removeProperty('transform');
+    delete tag.dataset.angle;
   }
+  function animateBook(){
+    if(reduced.matches)return;
+    contents.querySelectorAll('.room-key').forEach((el,i)=>swing(el,(-19+2*i),i*58+80));
+    const glass=$('.exposure img');
+    glass.animate([{transform:'scale(1.11)'},{transform:'scale(1)'}],{duration:1380,easing:motionEase});
+  }
+  function preloadCabins(){
+    // Only the five covers are needed for a continuous gesture.
+    for(const h of houses){
+      const cover=new Image();
+      cover.fetchPriority='low';
+      cover.src=asset(h.photos[0]);
+    }
+  }
+  let drag=null, ignoreTap=false;
+  function showNextSlide(dest,direction,fraction,settle=false,undo=false){
+    const reel=$('.exposures');
+    if(!reel)return;
+    const base=reel.querySelector('[data-slide="'+cabin+'"]');
+    let next=reel.querySelector('[data-slide="'+dest+'"]');
+    for(const layer of reel.children){
+      if(layer!==base&&layer!==next)layer.remove();
+    }
+    if(!next){
+      reel.insertAdjacentHTML('beforeend',cabinPicture(dest));
+      next=reel.lastElementChild;
+    }
+    const finish=undo?0:1;
+    const shift=(amount,depth)=>'translate3d('+(direction*amount*depth)+'%,0,0)';
+    const track=[
+      [base,x=>shift(-x,26)],
+      [next,x=>shift(1-x,100)],
+      [next.firstElementChild,x=>shift(x-1,33)]
+    ];
+    next.style.zIndex=2;
+    base.style.zIndex=1;
+    for(const [el,at] of track){
+      el.getAnimations().forEach(a=>a.cancel());
+      el.style.transform=at(settle?finish:fraction);
+      if(settle&&!reduced.matches){
+        el.animate([{transform:at(fraction)},{transform:at(finish)}],{
+          duration:undo?340:Math.max(260,820*(1-fraction)),easing:motionEase
+        });
+      }
+    }
+    if(settle){
+      const obsolete=undo?next:base;
+      const transition=next.getAnimations()[0];
+      if(!transition)obsolete.remove();
+      else transition.finished.then(()=>{if(obsolete.dataset.slide!==String(cabin))obsolete.remove()}).catch(()=>{});
+    }
+  }
+  function turnPage(next,fraction=0){
+    if(active!=='houses')return;
+    const dest=wrap(next), sign=Math.sign(next-cabin);
+    const target=contents.querySelector('[data-unit="'+dest+'"]');
+    swing(target,sign===0?22:-sign*29);
+    if(dest===cabin)return;
+    showNextSlide(dest,sign,fraction,true);
+    cabin=dest;
+    const selected=houses[cabin];
+    for(const btn of contents.querySelectorAll('[data-unit]')){
+      btn.setAttribute('aria-pressed',String(Number(btn.dataset.unit)===cabin));
+    }
+    const photo=$('.open-photos');
+    photo.dataset.photos=selected.photos.join(',');
+    photo.setAttribute('aria-label','Открыть фотографии. '+selected.name);
+    photo.innerHTML=caption(selected);
+    const article=$('.room-story');
+    article.innerHTML=description(selected);
+    if(reduced.matches)return;
+    const name=article.querySelector('h3');
+    name.animate([{opacity:0,transform:'translateY(26%)',clipPath:'inset(0 0 90% 0)'},{opacity:1,transform:'none',clipPath:'inset(-20% -2% -25% -2%)'}],{duration:640,easing:motionEase});
+    article.querySelector('.capacity').animate([{clipPath:'inset(-30% 100% -30% -10%)'},{clipPath:'inset(-30% -10% -30% -10%)'}],{delay:120,duration:620,fill:'backwards',easing:motionEase});
+    for(const p of article.querySelectorAll('.room-spec,.room-detail'))p.animate([{opacity:0,transform:'translateX('+sign*12+'px)'},{opacity:1,transform:'none'}],{duration:480,easing:motionEase});
+  }
+
+  function options(){
+    const eligible=houses.filter(h=>h.capacity>=partySize).sort((a,b)=>a.capacity-b.capacity);
+    return eligible.map(h=>{
+      const extra=Math.max(0,partySize-h.beds);
+      const note=partySize?(extra?extra+' доп. '+(extra===1?'место':extra<5?'места':'мест'):'Без доп. мест'):h.beds+' осн. + '+h.extra+' доп.';
+      return '<button class="pick" data-pick="'+houses.indexOf(h)+'">'+
+        '<span class="pick-title">'+h.name+'</span><span class="places-total">до '+h.capacity+' гостей</span>'+
+        '<span class="pick-detail">'+h.feature+'</span><span class="pick-beds">'+note+'</span></button>';
+    }).join('');
+  }
+  function compareBook(){
+    return '<div class="ledger">'+title('Сравнить дома')+
+      '<div class="party"><label for="party-size">Сколько вас?</label><output for="party-size">'+(partySize?guestCount(partySize):'Все дома')+'</output>'+
+      '<input type="range" min="0" max="14" step="1" value="'+partySize+'" id="party-size" aria-valuetext="'+(partySize?guestCount(partySize):'Все дома')+'" style="--pct:'+partySize*100/14+'%"></div>'+
+      '<div class="choices" aria-live="polite">'+options()+'</div></div>';
+  }
+  contents.addEventListener('input',e=>{
+    if(e.target.id!=='party-size')return;
+    partySize=e.target.valueAsNumber;
+    const output=partySize?guestCount(partySize):'Все дома';
+    $('.party output').value=output;
+    e.target.setAttribute('aria-valuetext',output);
+    e.target.style.setProperty('--pct',partySize*100/14+'%');
+    $('.choices').innerHTML=options();
+  });
   let history=[], active, opener, innerFocus, album=[], index=0, swipeStart=null;
   const title = text => '<h2 class="display" id="panel-title" tabindex="-1">'+text+'</h2>';
   const para = text => '<p class="desc">'+text+'</p>';
@@ -112,10 +256,11 @@
     if(key==='contacts')return directory();
     if(key==='guide')return fieldGuide();
     if(key==='houses')return houseBook();
+    if(key==='compare')return compareBook();
     if(key==='route')return title('Как добраться')+photoStrip(['gate'])+
       para('Республика Татарстан, Высокогорский район, трасса М‑7. На фотографии — въезд в комплекс «Дубай».')+
       '<a class="pill filled" href="https://yandex.ru/maps/-/CCUNRKD2-D" rel="noopener noreferrer" target="_blank">Открыть в Яндекс Картах'+icon('diagonal')+'</a>';
-    if(key==='call-houses')return title(houses[cabin][0])+para(services.houses.desc)+contact(services.houses);
+    if(key==='call-houses')return title(houses[cabin].name)+para(services.houses.desc)+contact(services.houses);
     const service=services[key];
     return title(service.name)+photoStrip(service.photos)+para(service.desc)+contact(service);
   }
@@ -133,14 +278,16 @@
     $('.bar .back').hidden=!history.length;
     contents.innerHTML=render(active);
     contents.scrollTop=last?.scroll||0;
-    const prev=last?.focus && (contents.querySelector('[data-panel="'+last.focus+'"]')||$('.bar .contact'));
+    const prev=last?.focus && (contents.querySelector('[data-panel="'+last.focus+'"]')||drawer.querySelector('.bar [data-panel="'+last.focus+'"]'));
+    drag=null;
+    if(active==='houses'){animateBook();preloadCabins()}
     (prev||$('#panel-title')).focus({preventScroll:true});
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
       if(active==='menu'){
         contents.querySelectorAll('nav span').forEach((el,i)=>{
           el.animate([{transform:'translateY(108%) rotate(3deg)'},{transform:'none'}],{delay:70+i*56,duration:560,fill:'backwards',easing:'cubic-bezier(.15,.7,.21,1)'});
         });
-      }else contents.animate([{opacity:0,transform:'translateX('+(back?-16:24)+'px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.18,.7,.21,1)'});
+      }else if(active!=='houses')contents.animate([{opacity:0,transform:'translateX('+(back?-16:24)+'px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.18,.7,.21,1)'});
     }
   }
   async function dismiss(dialog,returnTo){
@@ -183,6 +330,13 @@
     const button=e.target.closest('button');
     if(!button)return;
     const {panel,go,photos,index,album,copy,unit}=button.dataset;
+    if(photos&&ignoreTap&&button.closest('.room-window')&&e.detail!==0)return;
+    if(button.dataset.pick!==undefined){
+      cabin=Number(button.dataset.pick);
+      openPanel(null,true);
+      contents.querySelector('[data-unit="'+cabin+'"]').focus({preventScroll:true});
+      return;
+    }
     if(button.dataset.spot){
       spot=button.dataset.spot===spot?null:button.dataset.spot;
       for(const entry of contents.querySelectorAll('[data-spot]')){
@@ -212,18 +366,40 @@
       setTimeout(()=>{feedback.textContent='';button.innerHTML=icon('copy')},2400);
     }
   });
-  contents.addEventListener('touchstart',e=>{
-    swipe=e.target.closest('.folio')?e.touches[0]:null;
-  },{passive:true});
-  contents.addEventListener('touchend',e=>{
-    if(!swipe)return;
-    const dx=e.changedTouches[0].clientX-swipe.clientX,dy=e.changedTouches[0].clientY-swipe.clientY;
-    swipe=null;
-    if(Math.abs(dx)>44&&Math.abs(dx)>1.3*Math.abs(dy)){
-      if(e.cancelable)e.preventDefault();
-      turnPage(cabin+(dx<0?1:-1));
+  contents.addEventListener('pointerdown',e=>{
+    ignoreTap=false;
+    if(active!=='houses'||!e.isPrimary||e.button!==0||!e.target.closest('.room-window,.room-story'))return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now(),width:$('.room-window').clientWidth,progress:0,dir:0};
+  });
+  contents.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.dir){
+      if(Math.abs(dy)>7&&Math.abs(dy)>Math.abs(dx)){drag=null;return}
+      if(Math.abs(dx)<7)return;
+      contents.setPointerCapture(e.pointerId);
+      ignoreTap=true;
     }
-  },{passive:false});
+    drag.dir=dx>0?-1:1;
+    drag.progress=Math.min(1,Math.abs(dx)/drag.width);
+    if(!reduced.matches)showNextSlide(wrap(cabin+drag.dir),drag.dir,drag.progress);
+  });
+  function release(e){
+    if(e.type==='lostpointercapture'&&e.target!==contents)return;
+    if(!drag||drag.id!==e.pointerId)return;
+    const {dir,progress,width,start}=drag;
+    drag=null;
+    if(!dir)return;
+    if(e.type==='pointerup'&&(progress>.22||(progress*width>36&&performance.now()-start<360))){
+      turnPage(cabin+dir,progress);
+    }else if(!reduced.matches)showNextSlide(wrap(cabin+dir),dir,progress,true,true);
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])contents.addEventListener(name,release);
+  contents.addEventListener('pointerover',e=>{
+    if(e.pointerType==='touch')return;
+    const fob=e.target.closest('.room-key');
+    if(fob&&!fob.contains(e.relatedTarget))swing(fob,e.movementX<0?10:-10);
+  });
   drawer.addEventListener('keydown',e=>{
     if(active!=='houses'||box.open||!['ArrowLeft','ArrowRight'].includes(e.key))return;
     e.preventDefault();
