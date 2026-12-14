@@ -34,9 +34,6 @@ img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
 .top,.bottom{justify-content:space-between}
 .top{padding-top:max(env(safe-area-inset-top),clamp(24px,4.2vh,58px));gap:26px;animation:rise .95s .18s var(--ease) both}
 .brand{width:clamp(108px,8.6vw,166px);height:auto}
-.preview-brand{position:relative;flex:none}
-.preview-brand span{position:absolute;top:calc(100% + 6px);left:0;white-space:nowrap;font-size:clamp(11px,.92vw,15px);font-weight:450;letter-spacing:.025em;line-height:1.2;color:white;text-shadow:0 1px 5px #071a2c}
-@media(max-width:620px){.preview-brand span{font-size:10px;letter-spacing:.01em}}
 .top nav{gap:clamp(22px,3vw,60px);padding-left:2vw}
 .top nav button,.place{position:relative;font-size:clamp(14px,1.08vw,19px);text-shadow:0 2px 8px #081e304d}
 .top nav button{white-space:nowrap;line-height:2.6;font-weight:470}
