@@ -32,7 +32,6 @@
   const vista = $('.vista');
   const lerp = (a,b,t) => a+(b-a)*t;
   const clamp = n => Math.max(0, Math.min(1,n));
-  const ease = n => n*n*(3-2*n);
   let live = false, previous = 0, seconds = 0;
   let width, height, density, specks, frame, panX=0, panY=0, x=0, y=0;
   const pointer = {x:-900, y:-900, vx:0, vy:0};
@@ -213,26 +212,6 @@
   });
   document.documentElement.addEventListener('pointerleave',()=>{panX=panY=0;pointer.x=-900});
 
-  // Follow the same Bézier that draws the dotted trail, including the loop.
-  const path=$('#trail'), plane=$('#plane'), length=path.getTotalLength();
-  function flight(){
-    if(reduce.matches)return;
-    const start=performance.now()+820;
-    path.style.strokeDasharray=length;
-    path.style.strokeDashoffset=length;
-    plane.style.opacity='0';
-    function fly(now){
-      let t=reduce.matches?1:clamp((now-start)/1480);
-      const distance=length*(1-(1-t)**1.37);
-      const a=path.getPointAtLength(distance), b=path.getPointAtLength(Math.min(distance+1,length));
-      const angle=distance>length-1?-39:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
-      plane.setAttribute('transform','translate('+a.x+' '+a.y+') rotate('+angle+') scale('+(.32+.68*ease(clamp(t*2)))+')');
-      plane.style.opacity=clamp(t*6);
-      path.style.strokeDashoffset=length-distance;
-      if(t<1)requestAnimationFrame(fly);
-    }
-    requestAnimationFrame(fly);
-  }
   function signature(){
     if(reduce.matches)return;
     const strokes=[...document.querySelectorAll('#strokes path')];
@@ -284,7 +263,7 @@
     events.forEach(type=>window.addEventListener(type,finish,{passive:true}));
     transition.finished.then(finish,finish);
   }
-  flight();signature();intro();
+  signature();intro();
 
   // An opt-in, locally synthesised soundscape. No audio or tracking requests.
   let audio;

@@ -14,7 +14,8 @@ body{overflow-x:clip}
 .post-route{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;color:#ffdea3;z-index:2;visibility:hidden;overflow:hidden}
 .post-route.fly{visibility:visible}
 .post-route.fly~.resort #plane{visibility:hidden}
-#post-track{opacity:.82}
+#post-plane{position:absolute;left:-12px;top:-20px;width:48px;height:40px;transform-origin:12px 20px;will-change:transform,opacity}
+#post-track i{position:absolute;top:-.75px;left:0;width:4px;height:1.5px;border-radius:1px;background:currentColor;transform-origin:left center;opacity:0}
 .postmark{position:absolute;left:95%;top:6%;width:24%;height:auto;color:#f6d79e;fill:currentColor;transform:translate(-50%,-50%) rotate(16deg);filter:drop-shadow(3px 6px 5px #0e152961);pointer-events:none}
 .postmark text{font:600 13.8px Onest,sans-serif;letter-spacing:2.5px}
 .postmark text:first-of-type{letter-spacing:6px}
