@@ -4,16 +4,25 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const phone=matchMedia('(pointer:coarse), (max-width:840px)');
   const cover=$('.resort');
+  const weekend=$('.weekend');
   const artwork=$('.stage-art');
   // Keep the hero on the small viewport while mobile browser bars are moving.
   let coverWidth=0;
   function lockCover(){
-    if(!phone.matches){cover.style.removeProperty('--cover-unit');artwork.style.removeProperty('height');coverWidth=0;return}
+    if(!phone.matches){
+      weekend.style.removeProperty('--cover-unit');
+      weekend.removeAttribute('data-compact');
+      artwork.style.removeProperty('height');
+      coverWidth=0;
+      return;
+    }
     if(coverWidth===cover.clientWidth)return;
     coverWidth=cover.clientWidth;
-    cover.style.removeProperty('--cover-unit');
+    weekend.style.removeProperty('--cover-unit');
     const h=cover.getBoundingClientRect().height;
-    cover.style.setProperty('--cover-unit',h/100+'px');
+    weekend.style.setProperty('--cover-unit',h/100+'px');
+    // Keep the compact layout and the flight destination stable when only the URL bar moves.
+    weekend.toggleAttribute('data-compact',h<=700&&h>=coverWidth);
     artwork.style.height=h+'px';
   }
   lockCover();

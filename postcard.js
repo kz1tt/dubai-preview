@@ -15,7 +15,10 @@
     zoom=origin.width/216;
     const sx=origin.left-base.left+176*zoom,sy=origin.top-base.top+29*zoom;
     const endX=card.left-base.left+.95*card.width;
-    const endY=card.top-base.top+.06*card.height;
+    // Measure the destination before its scroll translation, even on a toolbar resize.
+    const transform=getComputedStyle(paper).transform;
+    const shift=transform==='none'?0:new DOMMatrixReadOnly(transform).m42;
+    const endY=card.top-shift-base.top+.06*card.height;
     mobile=w<=850;
     const edge=mobile?w-12:w*.963;
     const turn=Math.min(146,w*.123);

@@ -168,11 +168,9 @@ button:active{scale:.98}
   .place{font-size:12px}
   .actions .pill{font-size:12px}
 }
-@media(max-height:700px) and (orientation:portrait){
-  .intro{margin-bottom:calc(var(--cover-unit,1svh)*3.3)}
-  .actions .pill{height:45px}
-  .bottom{padding-bottom:max(16px,env(safe-area-inset-bottom))}
-}
+.weekend[data-compact] .intro{margin-bottom:calc(var(--cover-unit,1svh)*3.3)}
+.weekend[data-compact] .actions .pill{height:45px}
+.weekend[data-compact] .bottom{padding-bottom:max(16px,env(safe-area-inset-bottom))}
 @media(max-height:560px) and (orientation:landscape){
   .resort{min-height:350px}
   .top{padding-top:14px}
