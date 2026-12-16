@@ -1,0 +1,164 @@
+(() => {
+  'use strict';
+  const {services}=window.resortCatalog;
+  const preview=window.resortStatic===true;
+  const guestCount=n=>n===1?'1 гость':n<=4?n+' гостя':n+' гостей';
+  const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
+  const linkTo=s=>'tel:+'+s.tel.replace(/\D/g,'');
+  const title=text=>'<h2 id="panel-title" class="display" tabindex="-1">'+text+'</h2>';
+  const para=text=>'<p class="desc">'+text+'</p>';
+  const dayInKazan=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(Date.now());
+  function inquiry(h,partySize,inline=false){
+    const min=dayInKazan(),tel=services.houses;
+    return (inline?'':title(h.name))+(h.rate?'<p class="rate">'+h.rate+'</p>':'')+
+      para(preview?'Выберите даты и число гостей. Скопируйте запрос для сообщения или позвоните администратору.':'Администратор уточнит по телефону, свободен ли дом в эти даты и сколько стоит проживание.')+
+      '<form class="inquiry" data-key="'+h.key+'">'+
+      '<label>Заезд<input name="start" type="date" min="'+min+'" required></label>'+
+      '<label>Выезд<input name="end" type="date" min="'+min+'" required></label>'+
+      '<label class="wide">Сколько гостей<select name="guests">'+
+      Array.from({length:h.capacity},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===Math.min(h.capacity,partySize||2)?'selected':'')+'>'+guestCount(i+1)+'</option>').join('')+
+      '</select></label>'+(preview?
+      '<div class="wide"><p class="request-text"></p><button class="pill filled" type="submit">Скопировать запрос '+icon('arrow')+'</button>':
+      '<label class="wide">Ваше имя<input name="name" autocomplete="given-name" maxlength="60" required></label>'+
+      '<label class="wide">Телефон<input type="tel" inputmode="tel" name="phone" autocomplete="tel" placeholder="+7" maxlength="32" required></label>'+
+      '<div class="wide"><p class="fineprint">Заявка сохраняется на этом компьютере. Бронирование подтвердит администратор.</p>'+
+      '<button class="pill filled" type="submit">Оставить заявку '+icon('arrow')+'</button>')+
+      '<p class="result" role="status"></p></div></form>'+
+      '<a class="find direct" href="'+linkTo(tel)+'">'+icon('phone')+tel.tel+'</a>';
+  }
+
+  document.addEventListener('change',e=>{
+    if(!e.target.matches('.inquiry [name=start]')||!e.target.valueAsDate)return;
+    const end=e.target.form.elements.end;
+    end.min=new Date(e.target.valueAsNumber+86400000).toISOString().slice(0,10);
+    if(!end.value||end.value<end.min)end.value=end.min;
+  });
+  if(preview)document.addEventListener('input',e=>{
+    const form=e.target.closest('.inquiry');
+    if(form)form.querySelectorAll('.request-text,.result').forEach(el=>el.textContent='');
+  });
+  document.addEventListener('submit',async e=>{
+    const form=e.target;
+    if(!form.matches('.inquiry'))return;
+    e.preventDefault();
+    const status=form.querySelector('.result'),button=form.querySelector('[type=submit]');
+    if(button.disabled)return;
+    const data=Object.fromEntries(new FormData(form));
+    data.guests=Number(data.guests);data.house=form.dataset.key;
+    if(preview){
+      const house=window.resortCatalog.houses.find(item=>item.key===data.house);
+      const fmt=s=>s.split('-').reverse().join('.');
+      const msg=form.querySelector('.request-text');
+      msg.textContent='Здравствуйте! Подскажите, пожалуйста, свободен ли '+house.name.toLowerCase()+' с '+fmt(data.start)+' по '+fmt(data.end)+'? Нас будет '+data.guests+'. Сколько стоит проживание?';
+      try{
+        await navigator.clipboard.writeText(msg.textContent);
+        status.textContent='Запрос скопирован. Вставьте его в сообщение администратору.';
+      }catch{
+        getSelection().selectAllChildren(msg);
+        status.textContent='Скопируйте выделенный текст и отправьте администратору.';
+      }
+      return;
+    }
+    button.disabled=true;status.textContent='Сохраняем…';
+    try{
+      const response=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      const reply=await response.json();
+      if(!response.ok){status.textContent=reply.error||'Проверьте данные.';return}
+      form.innerHTML='<div class="wide receipt" role="status"><h3>Заявка сохранена</h3>'+
+        '<p>'+data.start.split('-').reverse().join('.')+' — '+data.end.split('-').reverse().join('.')+' · '+guestCount(data.guests)+'</p>'+
+        '<p>Бронь пока не подтверждена. Свяжитесь с администратором, чтобы уточнить даты.</p></div>';
+      const container=form.closest('#contents');
+      if(container)container.scrollTop=0;
+      else form.scrollIntoView({block:'center'});
+    }catch{status.textContent='Не удалось сохранить заявку. Повторите попытку или позвоните нам.'}
+    finally{button.disabled=false}
+  });
+
+  // Calendar days use UTC arithmetic. The first selectable date is today in Kazan.
+  const iso=day=>day.toISOString().slice(0,10);
+  const firstDay=day=>new Date(Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),1));
+  const byMonth=(day,step)=>new Date(Date.UTC(day.getUTCFullYear(),day.getUTCMonth()+step,1));
+  const asDate=(date,opts)=>new Intl.DateTimeFormat('ru-RU',{...opts,timeZone:'UTC'}).format(date);
+  function stayCalendar(){
+    const form=document.querySelector('#request form');
+    const calendar=document.querySelector('#calendar');
+    if(!calendar||!form)return;
+    const {start,end}=form.elements,today=dayInKazan();
+    const summary=document.querySelector('.duration'),morning=new Date(today);
+    let month=firstDay(morning),departure=false;
+    const names=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    const week=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+    calendar.innerHTML='<div class="bindings" aria-hidden="true"></div>'+
+      '<div class="calendar-head"><button aria-label="Предыдущий месяц" data-month="-1">'+icon('arrow')+'</button>'+
+      '<strong aria-live="polite"></strong><button aria-label="Следующий месяц" data-month="1">'+icon('arrow')+'</button></div>'+
+      '<div class="days-of-week" aria-hidden="true">'+week.map(d=>'<span>'+d+'</span>').join('')+'</div>'+
+      '<div class="month-days" role="group" aria-label="Выберите заезд и выезд"></div>';
+    const grid=calendar.querySelector('.month-days');
+    const previous=calendar.querySelector('[data-month="-1"]');
+    function show(){
+      previous.disabled=month<=firstDay(morning);
+      calendar.querySelector('strong').textContent=names[month.getUTCMonth()]+' '+month.getUTCFullYear();
+      const skip=(month.getUTCDay()+6)%7,total=byMonth(month,1).getTime()-month.getTime();
+      let html='';
+      for(let d=0;d<total/86400000;d++){
+        const val=new Date(month.getTime()+d*86400000),str=iso(val);
+        const label=asDate(val,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+        const position=!d?'style="grid-column:'+(skip+1)+'"':'';
+        html+='<button '+position+' data-day="'+str+'" aria-label="'+label+'" '+(str===today?'aria-current="date"':'')+(str<today?' disabled':'')+'><span>'+(d+1)+'</span></button>';
+      }
+      grid.innerHTML=html;
+      paint();
+    }
+    function paint(){
+      const a=start.value,b=end.value;
+      let note='Выберите день заезда';
+      if(a&&(!b||a>=b))note='Заезд '+asDate(start.valueAsDate,{day:'numeric',month:'long'})+'. Выберите день выезда';
+      if(a&&b&&b>a){
+        const n=(end.valueAsNumber-start.valueAsNumber)/86400000;
+        const suffix=n%100>=11&&n%100<=14?'ночей':n%10===1?'ночь':n%10>=2&&n%10<=4?'ночи':'ночей';
+        note=asDate(start.valueAsDate,{day:'numeric',month:'short'})+' — '+asDate(end.valueAsDate,{day:'numeric',month:'short'})+' · '+n+' '+suffix;
+      }
+      summary.textContent=note;
+      grid.querySelectorAll('button').forEach(button=>{
+        const key=button.dataset.day;
+        button.classList.toggle('arrival-day',a===key);
+        button.classList.toggle('leave-day',b===key);
+        button.classList.toggle('between',!!a&&a<key&&key<b);
+        button.setAttribute('aria-pressed',String(a===key||b===key));
+      });
+    }
+    calendar.addEventListener('click',e=>{
+      const btn=e.target.closest('button');
+      if(!btn||btn.disabled||form.querySelector('.receipt'))return;
+      if(btn.dataset.month){
+        month=byMonth(month,Number(btn.dataset.month));show();
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+          grid.animate([{opacity:.25,transform:'translateX('+Number(btn.dataset.month)*14+'px)'},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'});
+        }
+        return;
+      }
+      const key=btn.dataset.day;
+      if(preview)form.querySelectorAll('.request-text,.result').forEach(el=>el.textContent='');
+      if(!departure||key<=start.value){
+        start.value=key;
+        end.value='';
+        end.min=iso(new Date(start.valueAsNumber+86400000));
+        departure=true;
+      }else{
+        end.value=key;
+        departure=false;
+      }
+      paint();
+    });
+    document.addEventListener('change',e=>{
+      if(e.target!==start&&e.target!==end)return;
+      if(e.target===start&&!start.value){end.min=today;end.value=''}
+      departure=!!start.value&&!end.value;
+      if(e.target.valueAsDate&&e.target.value>=today)month=firstDay(e.target.valueAsDate);
+      show();
+    });
+    show();
+  }
+  window.stayCalendar=stayCalendar;
+  window.resortInquiry=inquiry;
+})();

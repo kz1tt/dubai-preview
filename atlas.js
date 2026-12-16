@@ -1,0 +1,213 @@
+(() => {
+  'use strict';
+  const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+  const {houses,services,media,address}=window.resortCatalog;
+  const page=document.body.dataset.page;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+  const tour=$('.tour');
+  if(tour){
+    const film=tour.querySelector('video');
+    $('.watch-tour').onclick=()=>{
+      tour.showModal();
+      film.play().catch(()=>{}); // Native controls stay available if playback is blocked.
+    };
+    tour.querySelector('button').onclick=()=>tour.close();
+    tour.onclick=e=>{if(e.target===tour)tour.close()};
+    tour.onclose=()=>film.pause();
+    window.addEventListener('pagehide',()=>film.pause());
+  }
+  const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const phone=s=>(s.messenger?'https://max.ru/chat/':'tel:+')+s.tel.replace(/\D/g,'');
+  const pages=[
+    ['houses','Гостевые дома','twoSun'],['hall','Банкетный зал','hall'],['museum','Автомузей','cars'],
+    ['guide','Гид по комплексу','bridge'],['gallery','Фотоальбом','tea'],['contacts','Контакты','gate']
+  ];
+  const links=pages.map(([slug,name,photo])=>`<a href="${slug}.html" data-preview="${photo}" ${page===slug?'aria-current="page"':''}>${name}</a>`);
+  const menu=document.createElement('dialog');
+  menu.className='navigator';
+  menu.setAttribute('aria-label','Разделы сайта');
+  menu.innerHTML=`<div class="nav-land"><img src="assets/winter.webp" alt=""></div>
+  <div class="nav-inner"><div class="nav-top"><a href="./" aria-label="На главную"><img class="brand" src="assets/dubai.svg" alt="Дубай"></a><button aria-label="Закрыть меню" class="circle" autofocus>${icon('close')}</button></div>
+  <nav>${links.slice(0,3).join('')}</nav><div>${links.slice(3).join('')}<a href="contacts.html#route">Как добраться</a></div>
+  <a class="call-direct" data-contact="houses"></a></div>`;
+  document.body.append(menu);
+  function closeMenu(){menu.close()}
+  menu.querySelector('button').onclick=closeMenu;
+  menu.addEventListener('click',e=>{if(e.target===menu||e.target.closest('a'))closeMenu()});
+  all('[data-nav]').forEach(btn=>btn.onclick=()=>{
+    menu.showModal();
+    if(!reduce.matches)all('.nav-inner nav a,.nav-inner div:nth-of-type(2) a').forEach((a,i)=>{
+      a.animate([{opacity:0,transform:'translateY(60%)'},{opacity:1,transform:'none'}],{duration:480,delay:i*40,fill:'backwards',easing:'cubic-bezier(.15,.83,.3,1)'});
+    });
+  });
+  const scene=$('.nav-land img');
+  let chosen=0;
+  async function preview(e){
+    if(innerWidth<840)return;
+    const token=++chosen, img=new Image();
+    img.src='assets/'+e.currentTarget.dataset.preview+'.webp';
+    try{await img.decode()}catch{return}
+    if(chosen!==token)return;
+    scene.src=img.src;
+    if(!reduce.matches)scene.animate([{opacity:.55,transform:'scale(1.05)'},{opacity:1,transform:'none'}],{duration:600});
+  }
+  for(const a of all('.navigator a[data-preview]')){
+    a.addEventListener('pointerenter',preview);
+    a.addEventListener('focus',preview);
+  }
+  $('.valley').innerHTML=`
+    <div class="pines"><canvas aria-hidden="true"></canvas></div>
+    <div class="valley-body">
+    <div class="farewell"><a href="guide.html">Гид по комплексу ${icon('diagonal')}</a>
+      <a href="gallery.html">Фотоальбом ${icon('diagonal')}</a>
+      <a href="contacts.html#route">Как добраться ${icon('diagonal')}</a></div>
+    <div class="reach-us"><p>Дома и банкеты</p><a data-contact="houses"></a>
+      <a class="under" href="contacts.html">Все контакты ${icon('diagonal')}</a></div>
+    <div class="endmark"><a href="./"><img class="brand" src="assets/dubai.svg" alt="Дубай"></a>
+      <span data-location></span><button>Наверх ${icon('arrow')}</button></div></div>`;
+  $('.endmark button').onclick=()=>scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
+  // A layered silhouette, drawn only when the footer comes into view.
+  function forest(){
+    const canvas=$('.pines canvas'),ctx=canvas.getContext('2d');
+    const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(devicePixelRatio,2);
+    if(!w||!h||canvas.width===Math.round(w*ratio)&&canvas.height===Math.round(h*ratio))return;
+    canvas.width=w*ratio;canvas.height=h*ratio;
+    ctx.scale(ratio,ratio);
+    let seed=2133;
+    const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+    function pine(x,y,size){
+      ctx.beginPath();ctx.moveTo(x,y-size);
+      const points=[];
+      for(let j=1;j<=23;j++){
+        const d=j/24,branch=(.14+rand()*.07)*size*d**.78;
+        const yy=y-size+size*d;
+        ctx.lineTo(x-branch*.37,yy-size*.06);
+        for(let l=0;l<=6;l++)ctx.lineTo(x-branch*(.45+l*.095),yy+branch*(.085*l+rand()*.16));
+        points.push([branch*(.72+rand()*.43),yy]);
+      }
+      for(const [branch,yy] of points.reverse()){
+        for(let l=6;l>=0;l--)ctx.lineTo(x+branch*(.45+l*.095),yy+branch*(.085*l+rand()*.16));
+        ctx.lineTo(x+branch*.37,yy-size*.06);
+      }
+      ctx.fill();
+    }
+    ['#93a9af','#627d8b','#365366','#0d2538'].forEach((color,i)=>{
+      ctx.fillStyle=color;
+      const base=h*(.68+i*.105);
+      ctx.fillRect(0,base,w,h);
+      for(let x=-5;x<w+10;){
+        const scale=.58+.34*Math.cos(2*Math.PI*x/w)+.12*Math.sin(10*Math.PI*x/w+i);
+        const size=h*(.23+i*.18)*(.42+rand()*.72)*scale+8;
+        pine(x,base+2,size);
+        x+=Math.max(3,size*(.064+rand()*.105));
+      }
+    });
+  }
+  const watch=new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting)return;
+    watch.disconnect();forest();new ResizeObserver(forest).observe($('.pines'));
+  },{rootMargin:'350px'});
+  watch.observe($('.pines'));
+  for(const a of all('[data-contact]')){
+    const item=services[a.dataset.contact];
+    a.href=phone(item);
+    a.replaceChildren(document.createTextNode(item.messenger?'Написать в MAX':item.tel));
+    a.insertAdjacentHTML('beforeend',icon(item.messenger?'diagonal':'phone'));
+  }
+  if(services.houses.tel!==services.hall.tel)$('.reach-us p').textContent='Гостевые дома';
+  for(const a of all('[data-location]'))a.textContent=address;
+  for(const p of all('[data-service]'))p.innerHTML=services[p.dataset.service].desc;
+  for(const p of all('[data-detail]'))p.innerHTML=houses.find(h=>h.key===p.dataset.detail).detail;
+  for(const p of all('[data-rate]'))p.innerHTML=houses.find(h=>h.key===p.dataset.rate).rate;
+  const params=new URLSearchParams(location.search);
+  const guests=Math.min(14,Math.max(1,parseInt(params.get('guests'),10)||2));
+  if($('#request')){
+    const request=$('#request'),h=houses.find(h=>h.key===request.dataset.h);
+    request.innerHTML=window.resortInquiry(h,guests,true);
+    window.stayCalendar();
+  }
+  if(page==='houses'){
+    let n=guests;
+    const size=$('#group-size'),steam=$('#steam'),pool=$('#pooltable');
+    steam.checked=params.has('bath');pool.checked=params.has('billiard');
+    function list(){
+      size.value=n;
+      $('[data-delta="-1"]').disabled=n===1;
+      $('[data-delta="1"]').disabled=n===14;
+      let count=0;
+      for(const el of all('.house-tile')){
+        const h=houses.find(h=>h.key===el.dataset.cabin);
+        el.hidden=h.capacity<n||steam.checked&&!['4','deer'].includes(h.key)||pool.checked&&h.key==='4';
+        el.href='house-'+h.key+'.html?guests='+n;
+        if(!el.hidden)count++;
+      }
+      $('#matches').textContent=count===0?'Нет вариантов':count+(count===1?' дом':count<5?' дома':' домов');
+      $('#no-match').hidden=!!count;
+      if(!count)$('#no-match h2').textContent='Нет домов с такими условиями';
+      const url=new URL(location.href);
+      for(const [k,v] of [['guests',n===2?'':n],['bath',steam.checked?1:''],['billiard',pool.checked?1:'']]){
+        if(v)url.searchParams.set(k,v);else url.searchParams.delete(k);
+      }
+      history.replaceState(null,'',url);
+    }
+    all('[data-delta]').forEach(btn=>btn.onclick=()=>{n+=Number(btn.dataset.delta);list()});
+    steam.onchange=pool.onchange=list;
+    $('#clear').onclick=()=>{n=2;pool.checked=steam.checked=false;list()};
+    list();
+  }
+  if(page==='hall'){
+    const date=$('#event-date'),count=$('#event-guests'),night=$('#overnight'),output=$('#event-copy');
+    date.min=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(Date.now());
+    let type='Банкет';
+    function format(){
+      const day=date.value?date.value.split('-').reverse().join('.'):'';
+      const n=Number(count.value);
+      $('#copied').textContent='';
+      $('#copy-event').disabled=!date.validity.valid||!count.validity.valid;
+      output.textContent=!date.validity.valid?'Выберите сегодняшнюю или более позднюю дату.':!count.validity.valid?'Укажите от 1 до 120 гостей.':
+        'Здравствуйте! Хотим провести '+type.toLowerCase()+(day?' '+day:'')+' на '+n+' '+(n%10===1&&n%100!==11?'человека':'человек')+'. '+(day?'Свободен ли зал в этот день?':'Какие даты свободны?')+' Подскажите, пожалуйста, варианты меню и стоимость.'+(night.checked?' Ещё хотели бы подобрать домики на ночь.':'');
+    }
+    all('[data-format]').forEach(btn=>btn.onclick=()=>{
+      type=btn.dataset.format;
+      all('[data-format]').forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));
+      format();
+    });
+    date.oninput=count.oninput=night.onchange=format;format();
+    $('#copy-event').onclick=async()=>{
+      try{await navigator.clipboard.writeText(output.textContent);$('#copied').textContent='Текст скопирован. Его можно вставить в сообщение.'}
+      catch{getSelection().selectAllChildren(output);$('#copied').textContent='Текст выделен. Выберите «Копировать».'}
+    };
+  }
+  if(page==='gallery')all('[data-show]').forEach(b=>b.onclick=()=>{
+    all('[data-show]').forEach(el=>el.setAttribute('aria-pressed',String(b===el)));
+    all('[data-category]').forEach(fig=>fig.hidden=b.dataset.show!=='0'&&fig.dataset.category!==b.dataset.show);
+  });
+  if(!$('.folio'))return;
+  const viewer=document.createElement('dialog');
+  viewer.className='viewer';
+  viewer.setAttribute('aria-label','Просмотр фотографий');
+  viewer.innerHTML=`<button autofocus class="circle" aria-label="Закрыть фото">${icon('close')}</button><div class="negative"><img alt=""></div>
+    <div class="frame-controls"><button class="circle" aria-label="Назад">${icon('arrow')}</button><p aria-live="polite"></p><button class="circle" aria-label="Вперёд">${icon('arrow')}</button></div>`;
+  document.body.append(viewer);
+  let group=[],index=0,start;
+  const image=$('.negative img'),[exit,prev,next]=all('.viewer button');
+  function show(step){
+    index=(index+step+group.length)%group.length;
+    const id=group[index].dataset.image;
+    image.src='assets/'+id+'.webp';image.alt=media[id];
+    $('.frame-controls p').textContent=media[id]+(group.length>1?'   ·   '+(index+1)+' / '+group.length:'');
+    next.hidden=prev.hidden=group.length<2;
+    if(!reduce.matches)image.animate([{opacity:.35,transform:'translateX('+step*15+'px)'},{opacity:1,transform:'none'}],{duration:260});
+  }
+  all('[data-image]').forEach(btn=>btn.onclick=()=>{
+    group=all('[data-image]').filter(el=>el.dataset.albumName===btn.dataset.albumName&&!el.closest('[hidden]'));
+    index=group.indexOf(btn);
+    show(0);viewer.showModal();
+  });
+  exit.onclick=()=>viewer.close();
+  prev.onclick=()=>show(-1);next.onclick=()=>show(1);
+  viewer.onkeydown=e=>{if(e.key==='ArrowRight')show(1);if(e.key==='ArrowLeft')show(-1)};
+  viewer.onclick=e=>{if(e.target===viewer||e.target.classList.contains('negative'))viewer.close()};
+  viewer.ontouchstart=e=>{start=e.touches[0].clientX};
+  viewer.ontouchend=e=>{const d=e.changedTouches[0].clientX-start;if(Math.abs(d)>55)show(d>0?-1:1)};
+})();

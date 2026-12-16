@@ -13,6 +13,7 @@
   -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
 }
 *{box-sizing:border-box}
+.request-text:not(:empty){margin-bottom:1em;user-select:text;-webkit-user-select:text}
 body,h1,h2,p,figure,dialog{margin:0}
 button,a{color:inherit;cursor:pointer;background:none;font:inherit;line-height:1.25;border:0;text-decoration:none;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible{outline:3px solid #e8a34e;outline-offset:4px}

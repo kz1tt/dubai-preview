@@ -4,15 +4,17 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const phone=matchMedia('(pointer:coarse), (max-width:840px)');
   const cover=$('.resort');
+  const artwork=$('.stage-art');
   // Keep the hero on the small viewport while mobile browser bars are moving.
   let coverWidth=0;
   function lockCover(){
-    if(!phone.matches){cover.removeAttribute('style');coverWidth=0;return}
+    if(!phone.matches){cover.style.removeProperty('--cover-unit');artwork.style.removeProperty('height');coverWidth=0;return}
     if(coverWidth===cover.clientWidth)return;
     coverWidth=cover.clientWidth;
     cover.style.removeProperty('--cover-unit');
     const h=cover.getBoundingClientRect().height;
     cover.style.setProperty('--cover-unit',h/100+'px');
+    artwork.style.height=h+'px';
   }
   lockCover();
   new ResizeObserver(lockCover).observe(cover);
@@ -294,7 +296,21 @@
     variation.frequency.value=.13;swell.gain.value=130;
     variation.connect(swell).connect(wind.frequency);variation.start();
     let pause;
-    return {play(on){
+    // A very short metallic attack, only after the visitor has enabled sound.
+    function chime(index){
+      const pitch=[1210,1360,1530,1620,1820][index]||1210;
+      const at=ctx.currentTime;
+      for(const [multiple,level,decay,delay] of [[1,.029,.135,0],[2.67,.008,.075,.006],[1.23,.019,.1,.049],[3.05,.006,.05,.05]]){
+        const oscillator=ctx.createOscillator(),envelope=ctx.createGain(),start=at+delay;
+        oscillator.frequency.value=pitch*multiple;
+        envelope.gain.setValueAtTime(0,start);
+        envelope.gain.linearRampToValueAtTime(level,start+.002);
+        envelope.gain.exponentialRampToValueAtTime(.00001,start+decay*4);
+        oscillator.connect(envelope).connect(ctx.destination);
+        oscillator.start(start);oscillator.stop(start+decay*4+.01);
+      }
+    }
+    return {chime,play(on){
       clearTimeout(pause);
       if(on)ctx.resume();
       else pause=setTimeout(()=>ctx.suspend(),850);
@@ -302,6 +318,9 @@
     }};
   }
   const sound=$('.sound');
+  document.addEventListener('roomchoice',e=>{
+    if(audio&&sound.getAttribute('aria-pressed')==='true'&&!document.hidden)audio.chime(e.detail);
+  });
   if(!window.AudioContext&&!window.webkitAudioContext)sound.hidden=true;
   sound.addEventListener('click',()=>{
     audio ||= soundscape();
