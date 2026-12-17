@@ -2,32 +2,32 @@
   'use strict';
   const media={
     two:'Дом № 2 зимой', table:'Столовая в доме № 2', three:'Дом № 3', green:'Бильярд в доме № 3',
-    four:'Гостиная в доме № 4', birches:'Дом № 9 в берёзах', kitchen:'Кухня в доме № 9',
-    billiard:'Бильярдная', hunting:'Охотничий дом', bridge:'Подвесной мост в парке', lake:'У озера',
-    gate:'Въезд в комплекс', hall:'Банкетный зал', houses:'Гостевые дома', family:'На экскурсии в автомузее',
+    four:'Гостиная в доме № 4', kitchen:'Кухня в доме № 9',
+    hunting:'Охотничий дом', bridge:'Подвесной мост в парке', lake:'У озера',
+    gate:'Въезд в комплекс', hall:'Банкетный зал', winterHouses:'Гостевые дома зимой', family:'На экскурсии в автомузее',
     cars:'Коллекция ретроавтомобилей', tennis:'Теннисный корт'
   };
   Object.assign(media,{
-    dinner:'За столом в гостевом доме',shore:'На берегу',hand:'Прогулка в парке',
+    dinner:'За столом в гостевом доме',shore:'На берегу',
     twoDining:'Столовая в доме № 2',twoPool:'Бильярд в доме № 2',twoWash:'Детали интерьера',twoBath:'Баня',twoLiving:'Гостиная в доме № 2',
-    threeKitchen:'Кухня в доме № 3',threeBed:'Комната отдыха в доме № 3',threeDining:'Столовая в доме № 3',threeYard:'Двор дома № 3',threeSofa:'Спальня в доме № 3',
+    threeKitchen:'Кухня в доме № 3',threeBed:'Комната отдыха в доме № 3',threeDining:'Столовая в доме № 3',winterThreeYard:'Двор дома № 3',threeSofa:'Спальня в доме № 3',
     fourShower:'Душевая в доме № 4',fourBed:'Спальня в доме № 4',fourTable:'Столовая в доме № 4',fourKitchen:'Кухня в доме № 4',
     ninePool:'Бильярд в доме № 9',nineFire:'Мангальная зона у дома № 9',huntingTable:'Столовая в Охотничьем доме',
     huntingPool:'Бильярд в Охотничьем доме',huntingBed:'Спальня в Охотничьем доме'
   });
   Object.assign(media,{
     tea:'Чай у камина',twoNight:'Вечер у дома № 2',threeRoom:'Спальня в доме № 3',
-    nineAutumn:'Дом № 9 среди берёз',fire:'Камин в доме № 9',pine:'Новогодняя ёлка',
+    winterNine:'Дом № 9 среди берёз',fire:'Камин в доме № 9',pine:'Новогодняя ёлка',
     twoFrost:'Дом № 2 после снегопада',fourDining:'Зал на 20 гостей в доме № 4',
-    snowfall:'Снегопад в ельнике',nineKitchen:'Кухня в доме № 9',lights:'Вечерние огни',
+    snowfall:'Снегопад в ельнике',nineKitchen:'Кухня в доме № 9',winterCabin:'Дом № 4 зимой',
     logs:'Огонь в камине',twoSun:'Зимнее утро у дома № 2',nineHearth:'Кухня с камином в доме № 9',
     huntingWinter:'Охотничий дом зимой',fourSeats:'За общим столом в доме № 4',
     threeGame:'Русский бильярд в доме № 3',threeSnow:'Дорога к дому № 3',
-    fourBlue:'Спальня в доме № 4',huntingSide:'Охотничий дом со стороны двора'
+    fourBlue:'Спальня в доме № 4',winterHuntingSide:'Охотничий дом со стороны двора'
   });
   const photos=['twoSun','tea','snowfall','fourDining','threeGame','pine','huntingWinter','threeRoom',
-    'fire','hall','family','cars','lights','dinner','nineAutumn','lake','bridge','huntingPool',
-    'houses','shore','gate','table','nineHearth','logs','twoNight'];
+    'fire','hall','family','cars','winterCabin','dinner','winterNine','lake','bridge','huntingPool',
+    'winterHouses','shore','gate','table','nineHearth','logs','twoNight'];
   // Public contact links from the resort website. Confirm routing with the operators before launch.
   const booking='+7 937 528-08-36', office='+7 960 048-54-66';
   const services={
@@ -43,14 +43,14 @@
   const houses=[
     {key:'2', beds:4, extra:2, photos:['twoSun','table'], feature:'Бильярд и стол на 8 человек',
       interior:'table', story:'За столом хватит места для восьмерых. После ужина можно сыграть в бильярд, а на ночь остаться вшестером.',
-      detail:'За столом на кухне поместятся восемь человек. В доме есть бильярд, во дворе — мангал.'},
+      detail:'В доме две спальни с двуспальными кроватями и гостиная с русским бильярдом. За столом на кухне поместятся восемь человек.'},
     {key:'3', beds:4, extra:2, photos:['three','green'], feature:'Бильярд и стол на 10 человек',
       interior:'green', story:'В гостиной играют в русский бильярд, а на кухне за одним столом поместятся десять человек.',
       detail:'Две спальни с двуспальными кроватями и гостиная с русским бильярдом. Для малыша можно попросить детскую кроватку.'},
-    {key:'4', beds:12, extra:2, photos:['fourDining'], feature:'Баня входит в стоимость',
+    {key:'4', beds:12, extra:2, photos:['winterCabin','fourDining'], feature:'Баня входит в стоимость',
       interior:'fourBed', story:'Здесь могут переночевать до 14 гостей. Во дворе есть беседка, а баня уже входит в стоимость.',
       detail:'В зале за столом поместятся 20 человек. Для ночёвки есть шесть спален на двух этажах, в каждой свой душ и туалет. Баня входит в стоимость.'},
-    {key:'9', beds:6, extra:2, photos:['nineAutumn','kitchen'], feature:'Камин и русский бильярд',
+    {key:'9', beds:6, extra:2, photos:['winterNine','kitchen'], feature:'Камин и русский бильярд',
       interior:'kitchen', story:'После прогулки среди берёз можно заварить чай у камина или сыграть в русский бильярд. В доме две спальни.',
       detail:'На кухне можно посидеть у камина, в гостиной сыграть в русский бильярд. В каждой из двух спален есть свой душ и туалет.'},
     {key:'deer', beds:6, extra:6, photos:['huntingWinter'], feature:'Баня и стол на 15 человек',
@@ -59,10 +59,10 @@
   ].map(h=>({...h,capacity:h.beds+h.extra,name:h.key==='deer'?'Охотничий дом':'Дом № '+h.key}));
   const extras={
     '2':['twoDining','twoPool','twoLiving','twoWash','twoBath','two','twoFrost','twoNight'],
-    '3':['threeKitchen','threeSofa','threeDining','threeBed','threeYard','threeRoom','threeGame','threeSnow'],
+    '3':['threeKitchen','threeSofa','threeDining','threeBed','winterThreeYard','threeRoom','threeGame','threeSnow'],
     '4':['fourTable','fourKitchen','fourBed','fourShower','fourBlue','fourSeats','four'],
     '9':['ninePool','nineFire','tea','nineKitchen','fire','nineHearth'],
-    deer:['huntingPool','huntingBed','huntingTable','huntingSide','hunting']
+    deer:['huntingPool','huntingBed','huntingTable','winterHuntingSide','hunting']
   };
   const fields=window.resortSettings||{};
   const esc=s=>String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');

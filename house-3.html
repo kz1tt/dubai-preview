@@ -13,11 +13,11 @@
   <link rel="icon" href="assets/dubai.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="journey.css">
-  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="atlas.css?v=4">
   <script defer src="settings.js"></script>
-  <script defer src="catalog.js"></script>
+  <script defer src="catalog.js?v=7"></script>
   <script defer src="booking.js"></script>
-  <script defer src="atlas.js"></script>
+  <script defer src="atlas.js?v=2"></script>
 </head>
 <body class="folio house" data-page="house-3">
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -90,8 +90,8 @@
   </header>
   <main>
     <section class="room-lead">
-      <div class="room-cover"><button class="photo" data-image="three" data-album-name="room" aria-label="Увеличить. Дом № 3"><img src="assets/three.webp" alt="Дом № 3" fetchpriority="high"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><svg class="crest" viewBox="0 0 80 125" aria-hidden="true"><path d="M37 37C15 32 26 9 40 9S61 36 42 39" fill="none" stroke="url(#ring)" stroke-width="3"/><use href="#charm"/><g color="#fee0a4"><use href="#trim"/><text x="40" y="81" text-anchor="middle" fill="currentColor">3</text></g></svg><button class="watch-tour" aria-haspopup="dialog"><span aria-hidden="true">▶</span>Видеообзор <small>0:29</small></button>
-    <dialog class="tour" aria-label="Видеообзор. Дом № 3">
+      <div class="room-cover"><button class="photo" data-image="three" data-album-name="room" aria-label="Увеличить. Дом № 3"><img src="assets/three.webp" alt="Дом № 3" fetchpriority="high"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><svg class="crest" viewBox="0 0 80 125" aria-hidden="true"><path d="M37 37C15 32 26 9 40 9S61 36 42 39" fill="none" stroke="url(#ring)" stroke-width="3"/><use href="#charm"/><g color="#fee0a4"><use href="#trim"/><text x="40" y="81" text-anchor="middle" fill="currentColor">3</text></g></svg><button class="watch-tour" aria-haspopup="dialog" aria-controls="tour-three"><span aria-hidden="true">▶</span>Видеообзор <small>0:29</small></button>
+    <dialog id="tour-three" class="tour" aria-label="Видеообзор. Дом № 3">
       <button autofocus class="circle" aria-label="Закрыть видео"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
       <video controls playsinline preload="none" poster="assets/tour-three.webp" aria-label="Дом № 3">
         <source src="assets/tour-three.mp4" type="video/mp4">
@@ -110,8 +110,15 @@
     </section>
     <section class="interiors snow">
       <div class="inside-copy"><h2>В доме и во дворе</h2>
-      <dl><div><dt>На кухне</dt><dd>Газовая плита, микроволновка, холодильник и электрочайник.</dd></div><div><dt>В доме</dt><dd>Душ, туалет, телевизор и музыкальный центр. Есть бильярд.</dd></div><div><dt>Во дворе</dt><dd>Мангал и парковка.</dd></div><div><dt>Баня</dt><dd>Оплачивается отдельно.</dd></div></dl></div>
-      <div class="room-photos"><button class="photo" data-image="green" data-album-name="room" aria-label="Увеличить. Бильярд в доме № 3"><img src="assets/green-sm.webp" alt="Бильярд в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeKitchen" data-album-name="room" aria-label="Увеличить. Кухня в доме № 3"><img src="assets/threeKitchen-sm.webp" alt="Кухня в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeSofa" data-album-name="room" aria-label="Увеличить. Спальня в доме № 3"><img src="assets/threeSofa-sm.webp" alt="Спальня в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeDining" data-album-name="room" aria-label="Увеличить. Столовая в доме № 3"><img src="assets/threeDining-sm.webp" alt="Столовая в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeBed" data-album-name="room" aria-label="Увеличить. Комната отдыха в доме № 3"><img src="assets/threeBed-sm.webp" alt="Комната отдыха в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeYard" data-album-name="room" aria-label="Увеличить. Двор дома № 3"><img src="assets/threeYard-sm.webp" alt="Двор дома № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeRoom" data-album-name="room" aria-label="Увеличить. Спальня в доме № 3"><img src="assets/threeRoom-sm.webp" alt="Спальня в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeGame" data-album-name="room" aria-label="Увеличить. Русский бильярд в доме № 3"><img src="assets/threeGame-sm.webp" alt="Русский бильярд в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeSnow" data-album-name="room" aria-label="Увеличить. Дорога к дому № 3"><img src="assets/threeSnow-sm.webp" alt="Дорога к дому № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button></div>
+      <dl><div><dt>На кухне</dt><dd>Газовая плита, микроволновка, холодильник и электрочайник.</dd></div><div><dt>В доме</dt><dd>Душ, туалет, телевизор и музыкальный центр. Есть бильярд.</dd></div><div><dt>Во дворе</dt><dd>Мангал и парковка.</dd></div><div><dt>Баня</dt><dd>Оплачивается отдельно.<button class="watch-tour bath-tour" aria-haspopup="dialog" aria-controls="tour-bath"><span aria-hidden="true">▶</span>Обзор бани <small>0:12</small></button>
+    <dialog id="tour-bath" class="tour" aria-label="Обзор бани. Дом № 3">
+      <button autofocus class="circle" aria-label="Закрыть видео"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      <video controls playsinline preload="none" poster="assets/tour-bath.webp" aria-label="Баня">
+        <source src="assets/tour-bath.mp4" type="video/mp4">
+        <track kind="captions" label="Русский" srclang="ru" src="assets/tour-bath.vtt">
+      </video>
+    </dialog></dd></div></dl></div>
+      <div class="room-photos"><button class="photo" data-image="green" data-album-name="room" aria-label="Увеличить. Бильярд в доме № 3"><img src="assets/green-sm.webp" alt="Бильярд в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeKitchen" data-album-name="room" aria-label="Увеличить. Кухня в доме № 3"><img src="assets/threeKitchen-sm.webp" alt="Кухня в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeSofa" data-album-name="room" aria-label="Увеличить. Спальня в доме № 3"><img src="assets/threeSofa-sm.webp" alt="Спальня в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeDining" data-album-name="room" aria-label="Увеличить. Столовая в доме № 3"><img src="assets/threeDining-sm.webp" alt="Столовая в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeBed" data-album-name="room" aria-label="Увеличить. Комната отдыха в доме № 3"><img src="assets/threeBed-sm.webp" alt="Комната отдыха в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="winterThreeYard" data-album-name="room" aria-label="Увеличить. Двор дома № 3"><img src="assets/winterThreeYard-sm.webp" alt="Двор дома № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeRoom" data-album-name="room" aria-label="Увеличить. Спальня в доме № 3"><img src="assets/threeRoom-sm.webp" alt="Спальня в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeGame" data-album-name="room" aria-label="Увеличить. Русский бильярд в доме № 3"><img src="assets/threeGame-sm.webp" alt="Русский бильярд в доме № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="threeSnow" data-album-name="room" aria-label="Увеличить. Дорога к дому № 3"><img src="assets/threeSnow-sm.webp" alt="Дорога к дому № 3" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button></div>
     </section>
     <section id="dates" class="dates">
       <div class="trip-heading"><h2>Когда приедете?</h2><span class="written">Дом № 3</span></div>
@@ -119,6 +126,6 @@
       <div class="guest-request"><div id="request" data-h="3"></div>
       <div class="ask-direct">По вопросам аренды <a data-contact="houses" href="tel:+79375280836" >+7 937 528-08-36 <svg class="icon" aria-hidden="true"><use href="#phone"/></svg></a></div></div>
     </section>
-    <a class="next-house" href="house-4.html"><img src="assets/fourDining.webp" alt="Зал на 20 гостей в доме № 4" loading="lazy"><div><small>Следующий дом</small><h2>Дом № 4 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2></div></a></main>
+    <a class="next-house" href="house-4.html"><img src="assets/winterCabin.webp" alt="Дом № 4 зимой" loading="lazy"><div><small>Следующий дом</small><h2>Дом № 4 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2></div></a></main>
   <footer class="valley"></footer>
 </body></html>

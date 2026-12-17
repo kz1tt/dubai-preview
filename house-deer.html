@@ -13,11 +13,11 @@
   <link rel="icon" href="assets/dubai.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="journey.css">
-  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="atlas.css?v=4">
   <script defer src="settings.js"></script>
-  <script defer src="catalog.js"></script>
+  <script defer src="catalog.js?v=7"></script>
   <script defer src="booking.js"></script>
-  <script defer src="atlas.js"></script>
+  <script defer src="atlas.js?v=2"></script>
 </head>
 <body class="folio house" data-page="house-deer">
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -103,8 +103,15 @@
     </section>
     <section class="interiors snow">
       <div class="inside-copy"><h2>В доме и во дворе</h2>
-      <dl><div><dt>На кухне</dt><dd>Газовая плита, микроволновка, холодильник и электрочайник.</dd></div><div><dt>В доме</dt><dd>Душ, туалет, телевизор и музыкальный центр. Есть бильярд.</dd></div><div><dt>Во дворе</dt><dd>Мангал и парковка. Есть волейбольная площадка.</dd></div><div><dt>Баня</dt><dd>Входит в стоимость проживания.</dd></div></dl></div>
-      <div class="room-photos"><button class="photo" data-image="huntingPool" data-album-name="room" aria-label="Увеличить. Бильярд в Охотничьем доме"><img src="assets/huntingPool-sm.webp" alt="Бильярд в Охотничьем доме" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="huntingBed" data-album-name="room" aria-label="Увеличить. Спальня в Охотничьем доме"><img src="assets/huntingBed-sm.webp" alt="Спальня в Охотничьем доме" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="huntingTable" data-album-name="room" aria-label="Увеличить. Столовая в Охотничьем доме"><img src="assets/huntingTable-sm.webp" alt="Столовая в Охотничьем доме" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="huntingSide" data-album-name="room" aria-label="Увеличить. Охотничий дом со стороны двора"><img src="assets/huntingSide-sm.webp" alt="Охотничий дом со стороны двора" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="hunting" data-album-name="room" aria-label="Увеличить. Охотничий дом"><img src="assets/hunting-sm.webp" alt="Охотничий дом" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button></div>
+      <dl><div><dt>На кухне</dt><dd>Газовая плита, микроволновка, холодильник и электрочайник.</dd></div><div><dt>В доме</dt><dd>Душ, туалет, телевизор и музыкальный центр. Есть бильярд.</dd></div><div><dt>Во дворе</dt><dd>Мангал и парковка. Есть волейбольная площадка.</dd></div><div><dt>Баня</dt><dd>Входит в стоимость проживания.<button class="watch-tour bath-tour" aria-haspopup="dialog" aria-controls="tour-bath"><span aria-hidden="true">▶</span>Обзор бани <small>0:12</small></button>
+    <dialog id="tour-bath" class="tour" aria-label="Обзор бани. Охотничий дом">
+      <button autofocus class="circle" aria-label="Закрыть видео"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      <video controls playsinline preload="none" poster="assets/tour-bath.webp" aria-label="Баня">
+        <source src="assets/tour-bath.mp4" type="video/mp4">
+        <track kind="captions" label="Русский" srclang="ru" src="assets/tour-bath.vtt">
+      </video>
+    </dialog></dd></div></dl></div>
+      <div class="room-photos"><button class="photo" data-image="huntingPool" data-album-name="room" aria-label="Увеличить. Бильярд в Охотничьем доме"><img src="assets/huntingPool-sm.webp" alt="Бильярд в Охотничьем доме" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="huntingBed" data-album-name="room" aria-label="Увеличить. Спальня в Охотничьем доме"><img src="assets/huntingBed-sm.webp" alt="Спальня в Охотничьем доме" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="huntingTable" data-album-name="room" aria-label="Увеличить. Столовая в Охотничьем доме"><img src="assets/huntingTable-sm.webp" alt="Столовая в Охотничьем доме" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="winterHuntingSide" data-album-name="room" aria-label="Увеличить. Охотничий дом со стороны двора"><img src="assets/winterHuntingSide-sm.webp" alt="Охотничий дом со стороны двора" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="hunting" data-album-name="room" aria-label="Увеличить. Охотничий дом"><img src="assets/hunting-sm.webp" alt="Охотничий дом" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button></div>
     </section>
     <section id="dates" class="dates">
       <div class="trip-heading"><h2>Когда приедете?</h2><span class="written">Охотничий дом</span></div>
@@ -112,6 +119,6 @@
       <div class="guest-request"><div id="request" data-h="deer"></div>
       <div class="ask-direct">По вопросам аренды <a data-contact="houses" href="tel:+79375280836" >+7 937 528-08-36 <svg class="icon" aria-hidden="true"><use href="#phone"/></svg></a></div></div>
     </section>
-    <a class="next-house" href="house-2.html"><img src="assets/twoSun.webp" alt="Зимнее утро у дома № 2" loading="lazy"><div><small>Следующий дом</small><h2>Дом № 2 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2></div></a></main>
+    <a class="next-house" href="house-2.html"><img src="assets/two.webp" alt="Дом № 2 зимой" loading="lazy"><div><small>Следующий дом</small><h2>Дом № 2 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2></div></a></main>
   <footer class="valley"></footer>
 </body></html>

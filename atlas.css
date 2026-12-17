@@ -169,6 +169,9 @@ body{overflow-x:clip}
 .watch-tour span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--brass);color:var(--water);font-size:13px;padding-left:2px;transition:scale .32s var(--ease)}
 .watch-tour:hover span{scale:1.09}
 .watch-tour small{font-size:13px;color:var(--brass)}
+.bath-tour{position:static;background:none;color:var(--fir);border:0;padding:0;gap:9px;min-height:44px;margin-top:8px;white-space:nowrap;font-size:clamp(13px,1.05vw,17px)}
+.bath-tour span{background:var(--fir);color:var(--paper);width:30px;height:30px;font-size:11px}
+.bath-tour small{color:#4b655d;font-variant-numeric:tabular-nums}
 .tour{margin:auto;background:none;color:white;width:100%;height:100dvh}
 .tour[open]{display:grid;place-items:center;background:#03121fec}
 .tour video{max-width:100%;height:100%;max-height:100dvh;object-fit:contain;aspect-ratio:9/16}
@@ -508,3 +511,17 @@ body{overflow-x:clip}
 }
 @media(prefers-reduced-motion:reduce){.prints,.print-back{transform:none}.outings>a:hover img,.photo:hover img,.next-house:hover>img{scale:1}}
 @media(prefers-reduced-motion:reduce){.post-route{display:none}.postmark{opacity:1!important;scale:1!important}}
+/* Preserve the entire 1083 × 1452 original. Pair it with a second view in wide tiles. */
+.room-lead.full-portrait{grid-template-columns:min(48vw,69svh) minmax(0,1fr);min-height:0}
+.full-portrait .room-cover{height:auto;min-height:0;aspect-ratio:1083/1452;align-self:center;width:100%}
+.full-portrait .room-intro{max-width:860px}
+.house-tile[data-cabin="2"] .tile-image{aspect-ratio:1.5;display:flex;gap:4px}
+.house-tile[data-cabin="2"] .tile-image>img{position:static;opacity:1;transform:none;width:auto;min-width:0;flex:1}
+.house-tile[data-cabin="2"] .tile-image>img:first-child{flex:none;width:auto;aspect-ratio:1083/1452}
+.album-grid figure:nth-child(-n+3) .photo{aspect-ratio:1083/1452}
+.photo[data-image="twoSun"] img,.house-tile[data-cabin="2"] .tile-image img:first-child,.home :is(.exposure,.welcome-house,.prints) img[src$="/twoSun.webp"]{object-fit:contain;scale:1}
+.prints .door[src$="/twoSun.webp"]{object-position:left}
+@media(max-width:760px){
+  .full-portrait .room-cover{max-width:500px}
+  .album-grid figure:nth-child(3) .photo{aspect-ratio:.86}
+}

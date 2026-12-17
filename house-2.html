@@ -13,11 +13,11 @@
   <link rel="icon" href="assets/dubai.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="journey.css">
-  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="atlas.css?v=4">
   <script defer src="settings.js"></script>
-  <script defer src="catalog.js"></script>
+  <script defer src="catalog.js?v=7"></script>
   <script defer src="booking.js"></script>
-  <script defer src="atlas.js"></script>
+  <script defer src="atlas.js?v=2"></script>
 </head>
 <body class="folio house" data-page="house-2">
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -89,13 +89,20 @@
     <button class="circle" data-nav aria-label="Меню"><svg class="icon" aria-hidden="true"><use href="#menu"/></svg></button>
   </header>
   <main>
-    <section class="room-lead">
-      <div class="room-cover"><button class="photo" data-image="twoSun" data-album-name="room" aria-label="Увеличить. Зимнее утро у дома № 2"><img src="assets/twoSun.webp" alt="Зимнее утро у дома № 2" fetchpriority="high"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><svg class="crest" viewBox="0 0 80 125" aria-hidden="true"><path d="M37 37C15 32 26 9 40 9S61 36 42 39" fill="none" stroke="url(#ring)" stroke-width="3"/><use href="#charm"/><g color="#fee0a4"><use href="#trim"/><text x="40" y="81" text-anchor="middle" fill="currentColor">2</text></g></svg></div>
+    <section class="room-lead full-portrait">
+      <div class="room-cover"><button class="photo" data-image="twoSun" data-album-name="room" aria-label="Увеличить. Зимнее утро у дома № 2"><img src="assets/twoSun.webp" alt="Зимнее утро у дома № 2" fetchpriority="high"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><svg class="crest" viewBox="0 0 80 125" aria-hidden="true"><path d="M37 37C15 32 26 9 40 9S61 36 42 39" fill="none" stroke="url(#ring)" stroke-width="3"/><use href="#charm"/><g color="#fee0a4"><use href="#trim"/><text x="40" y="81" text-anchor="middle" fill="currentColor">2</text></g></svg><button class="watch-tour" aria-haspopup="dialog" aria-controls="tour-two"><span aria-hidden="true">▶</span>Видеообзор <small>0:25</small></button>
+    <dialog id="tour-two" class="tour" aria-label="Видеообзор. Дом № 2">
+      <button autofocus class="circle" aria-label="Закрыть видео"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      <video controls playsinline preload="none" poster="assets/tour-two.webp" aria-label="Дом № 2">
+        <source src="assets/tour-two.mp4" type="video/mp4">
+        <track kind="captions" label="Русский" srclang="ru" src="assets/tour-two.vtt">
+      </video>
+    </dialog></div>
       <div class="room-intro">
         <a href="houses.html" class="back-home"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg> Все дома</a>
         <h1>Дом № 2</h1>
         <span class="written">до 6 гостей</span>
-        <p data-detail="2">За столом на кухне поместятся восемь человек. В доме есть бильярд, во дворе — мангал.</p>
+        <p data-detail="2">В доме две спальни с двуспальными кроватями и гостиная с русским бильярдом. За столом на кухне поместятся восемь человек.</p>
         <div class="bed-line">4 основных места и 2 дополнительных</div>
         <span class="rate" data-rate="2"></span>
         <a class="action" href="#dates">Узнать свободные даты <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -103,7 +110,14 @@
     </section>
     <section class="interiors snow">
       <div class="inside-copy"><h2>В доме и во дворе</h2>
-      <dl><div><dt>На кухне</dt><dd>Газовая плита, микроволновка, холодильник и электрочайник.</dd></div><div><dt>В доме</dt><dd>Душ, туалет, телевизор и музыкальный центр. Есть бильярд.</dd></div><div><dt>Во дворе</dt><dd>Мангал и парковка.</dd></div><div><dt>Баня</dt><dd>Оплачивается отдельно.</dd></div></dl></div>
+      <dl><div><dt>На кухне</dt><dd>Газовая плита, микроволновка, холодильник и электрочайник.</dd></div><div><dt>В доме</dt><dd>Душ, туалет, телевизор и музыкальный центр. Есть бильярд.</dd></div><div><dt>Во дворе</dt><dd>Мангал и парковка.</dd></div><div><dt>Баня</dt><dd>Оплачивается отдельно.<button class="watch-tour bath-tour" aria-haspopup="dialog" aria-controls="tour-bath"><span aria-hidden="true">▶</span>Обзор бани <small>0:12</small></button>
+    <dialog id="tour-bath" class="tour" aria-label="Обзор бани. Дом № 2">
+      <button autofocus class="circle" aria-label="Закрыть видео"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      <video controls playsinline preload="none" poster="assets/tour-bath.webp" aria-label="Баня">
+        <source src="assets/tour-bath.mp4" type="video/mp4">
+        <track kind="captions" label="Русский" srclang="ru" src="assets/tour-bath.vtt">
+      </video>
+    </dialog></dd></div></dl></div>
       <div class="room-photos"><button class="photo" data-image="table" data-album-name="room" aria-label="Увеличить. Столовая в доме № 2"><img src="assets/table-sm.webp" alt="Столовая в доме № 2" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="twoDining" data-album-name="room" aria-label="Увеличить. Столовая в доме № 2"><img src="assets/twoDining.webp" alt="Столовая в доме № 2" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="twoPool" data-album-name="room" aria-label="Увеличить. Бильярд в доме № 2"><img src="assets/twoPool.webp" alt="Бильярд в доме № 2" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="twoLiving" data-album-name="room" aria-label="Увеличить. Гостиная в доме № 2"><img src="assets/twoLiving.webp" alt="Гостиная в доме № 2" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="twoWash" data-album-name="room" aria-label="Увеличить. Детали интерьера"><img src="assets/twoWash-sm.webp" alt="Детали интерьера" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="twoBath" data-album-name="room" aria-label="Увеличить. Баня"><img src="assets/twoBath-sm.webp" alt="Баня" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="two" data-album-name="room" aria-label="Увеличить. Дом № 2 зимой"><img src="assets/two-sm.webp" alt="Дом № 2 зимой" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="twoFrost" data-album-name="room" aria-label="Увеличить. Дом № 2 после снегопада"><img src="assets/twoFrost-sm.webp" alt="Дом № 2 после снегопада" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button><button class="photo" data-image="twoNight" data-album-name="room" aria-label="Увеличить. Вечер у дома № 2"><img src="assets/twoNight-sm.webp" alt="Вечер у дома № 2" loading="lazy"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button></div>
     </section>
     <section id="dates" class="dates">

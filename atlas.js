@@ -4,10 +4,10 @@
   const {houses,services,media,address}=window.resortCatalog;
   const page=document.body.dataset.page;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)');
-  const tour=$('.tour');
-  if(tour){
+  for(const button of all('.watch-tour')){
+    const tour=document.getElementById(button.getAttribute('aria-controls'));
     const film=tour.querySelector('video');
-    $('.watch-tour').onclick=()=>{
+    button.onclick=()=>{
       tour.showModal();
       film.play().catch(()=>{}); // Native controls stay available if playback is blocked.
     };
@@ -19,7 +19,7 @@
   const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
   const phone=s=>(s.messenger?'https://max.ru/chat/':'tel:+')+s.tel.replace(/\D/g,'');
   const pages=[
-    ['houses','Гостевые дома','twoSun'],['hall','Банкетный зал','hall'],['museum','Автомузей','cars'],
+    ['houses','Гостевые дома','two'],['hall','Банкетный зал','hall'],['museum','Автомузей','cars'],
     ['guide','Гид по комплексу','bridge'],['gallery','Фотоальбом','tea'],['contacts','Контакты','gate']
   ];
   const links=pages.map(([slug,name,photo])=>`<a href="${slug}.html" data-preview="${photo}" ${page===slug?'aria-current="page"':''}>${name}</a>`);
