@@ -65,7 +65,7 @@
       <a class="under" href="contacts.html">Все контакты ${icon('diagonal')}</a></div>
     <div class="endmark"><a href="./"><img class="brand" src="assets/dubai.svg" alt="Дубай"></a>
       <span data-location></span><button>Наверх ${icon('arrow')}</button></div>
-    <div class="valley-legal"><a href="offer.html">Договор-оферта</a><a href="privacy.html">Политика конфиденциальности</a><a href="pravila.html">Правила пребывания</a></div></div>`;
+    <div class="valley-legal"><a href="documents.html">Документы</a><a href="documents.html#offer">Договор-оферта</a><a href="documents.html#privacy">Политика конфиденциальности</a><a href="documents.html#pravila">Правила пребывания</a></div></div>`;
   $('.endmark button').onclick=()=>scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
   // A layered silhouette, drawn only when the footer comes into view.
   function forest(){

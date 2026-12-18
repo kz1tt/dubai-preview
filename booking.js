@@ -24,7 +24,7 @@
       '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'+
       '<div class="wide"><p class="fineprint">Заявка поступит администратору. Бронирование подтверждается по телефону.</p>'+
       '<button class="pill filled" type="submit">Оставить заявку '+icon('arrow')+'</button>'+
-      '<p class="legal-consent">Нажимая кнопку, вы соглашаетесь с <a href="privacy.html">политикой конфиденциальности</a> и <a href="offer.html">договором-офертой</a>.</p>')+
+      '<p class="legal-consent">Нажимая кнопку, вы соглашаетесь с <a href="documents.html#privacy">политикой конфиденциальности</a> и <a href="documents.html#offer">договором-офертой</a>.</p>')+
       '<p class="result" role="status"></p></div></form>'+
       '<a class="find direct" href="'+linkTo(tel)+'">'+icon('phone')+tel.tel+'</a>';
   }
