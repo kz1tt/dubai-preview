@@ -21,8 +21,10 @@
       '<div class="wide"><p class="request-text"></p><button class="pill filled" type="submit">Скопировать запрос '+icon('arrow')+'</button>':
       '<label class="wide">Ваше имя<input name="name" autocomplete="given-name" maxlength="60" required></label>'+
       '<label class="wide">Телефон<input type="tel" inputmode="tel" name="phone" autocomplete="tel" placeholder="+7" maxlength="32" required></label>'+
-      '<div class="wide"><p class="fineprint">Заявка сохраняется на этом компьютере. Бронирование подтвердит администратор.</p>'+
-      '<button class="pill filled" type="submit">Оставить заявку '+icon('arrow')+'</button>')+
+      '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'+
+      '<div class="wide"><p class="fineprint">Заявка поступит администратору. Бронирование подтверждается по телефону.</p>'+
+      '<button class="pill filled" type="submit">Оставить заявку '+icon('arrow')+'</button>'+
+      '<p class="legal-consent">Нажимая кнопку, вы соглашаетесь с <a href="privacy.html">политикой конфиденциальности</a> и <a href="offer.html">договором-офертой</a>.</p>')+
       '<p class="result" role="status"></p></div></form>'+
       '<a class="find direct" href="'+linkTo(tel)+'">'+icon('phone')+tel.tel+'</a>';
   }
@@ -59,18 +61,18 @@
       }
       return;
     }
-    button.disabled=true;status.textContent='Сохраняем…';
+    button.disabled=true;status.textContent='Отправляем…';
     try{
-      const response=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      const response=await fetch('api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
       const reply=await response.json();
       if(!response.ok){status.textContent=reply.error||'Проверьте данные.';return}
-      form.innerHTML='<div class="wide receipt" role="status"><h3>Заявка сохранена</h3>'+
+      form.innerHTML='<div class="wide receipt" role="status"><h3>Заявка отправлена</h3>'+
         '<p>'+data.start.split('-').reverse().join('.')+' — '+data.end.split('-').reverse().join('.')+' · '+guestCount(data.guests)+'</p>'+
-        '<p>Бронь пока не подтверждена. Свяжитесь с администратором, чтобы уточнить даты.</p></div>';
+        '<p>Бронь пока не подтверждена. Администратор свяжется с вами, чтобы уточнить даты и стоимость.</p></div>';
       const container=form.closest('#contents');
       if(container)container.scrollTop=0;
       else form.scrollIntoView({block:'center'});
-    }catch{status.textContent='Не удалось сохранить заявку. Повторите попытку или позвоните нам.'}
+    }catch{status.textContent='Не удалось отправить заявку. Повторите попытку или позвоните нам.'}
     finally{button.disabled=false}
   });
 

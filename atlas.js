@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
-  const {houses,services,media,address}=window.resortCatalog;
+  const {houses,services,media,address,photos,albumCats,asset,esc}=window.resortCatalog;
   const page=document.body.dataset.page;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)');
   for(const button of all('.watch-tour')){
@@ -45,7 +45,7 @@
   async function preview(e){
     if(innerWidth<840)return;
     const token=++chosen, img=new Image();
-    img.src='assets/'+e.currentTarget.dataset.preview+'.webp';
+    img.src=asset(e.currentTarget.dataset.preview,false);
     try{await img.decode()}catch{return}
     if(chosen!==token)return;
     scene.src=img.src;
@@ -64,7 +64,8 @@
     <div class="reach-us"><p>Дома и банкеты</p><a data-contact="houses"></a>
       <a class="under" href="contacts.html">Все контакты ${icon('diagonal')}</a></div>
     <div class="endmark"><a href="./"><img class="brand" src="assets/dubai.svg" alt="Дубай"></a>
-      <span data-location></span><button>Наверх ${icon('arrow')}</button></div></div>`;
+      <span data-location></span><button>Наверх ${icon('arrow')}</button></div>
+    <div class="valley-legal"><a href="offer.html">Договор-оферта</a><a href="privacy.html">Политика конфиденциальности</a><a href="pravila.html">Правила пребывания</a></div></div>`;
   $('.endmark button').onclick=()=>scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
   // A layered silhouette, drawn only when the footer comes into view.
   function forest(){
@@ -119,6 +120,85 @@
   for(const p of all('[data-service]'))p.innerHTML=services[p.dataset.service].desc;
   for(const p of all('[data-detail]'))p.innerHTML=houses.find(h=>h.key===p.dataset.detail).detail;
   for(const p of all('[data-rate]'))p.innerHTML=houses.find(h=>h.key===p.dataset.rate).rate;
+  // Apply live admin photo overrides if present (no-op on static preview).
+  if(window.resortPhotoConfig){
+    const setBtn=(btn,id,thumb=false)=>{
+      if(!btn||!id)return;
+      const cap=media[id]||'';
+      btn.dataset.image=id;
+      btn.setAttribute('aria-label','Увеличить. '+cap);
+      const img=btn.querySelector('img');
+      if(img){
+        img.src=asset(id,thumb);
+        img.alt=cap;
+        if(thumb)img.onerror=()=>{img.onerror=null;img.src=asset(id,false)};
+      }
+    };
+    const makePhotoBtn=(id,group,thumb=true)=>{
+      const cap=esc(media[id]||'');
+      const src=esc(asset(id,thumb));
+      const fb=thumb?' onerror="this.onerror=null;this.src=\''+esc(asset(id,false))+'\'"':'';
+      return '<button class="photo" data-image="'+esc(id)+'" data-album-name="'+group+'" aria-label="Увеличить. '+cap+'"><img src="'+src+'"'+fb+' alt="'+cap+'" loading="lazy">'+icon('expand')+'</button>';
+    };
+    if(page==='home'){
+      const first=houses[0];
+      const door=$('#see-interior .door'), rv=$('#see-interior .room-view img'), pc=$('#print-caption');
+      if(door&&first)door.src=asset(first.photos[0],false);
+      if(rv&&first)rv.src=asset(first.interior,false);
+      if(pc&&first)pc.textContent=media[first.interior]||'';
+      const feast=$('.feast img'), exh=$('.exhibition img');
+      if(feast&&services.hall.photos?.[0])feast.src=asset(services.hall.photos[0],false);
+      if(exh&&services.museum.photos?.length)exh.src=asset(services.museum.photos[1]||services.museum.photos[0],false);
+    }else if(page==='houses'){
+      for(const el of all('.house-tile[data-cabin]')){
+        const h=houses.find(x=>x.key===el.dataset.cabin);
+        if(!h)continue;
+        const imgs=el.querySelectorAll('.tile-image img');
+        if(imgs[0]){imgs[0].src=asset(h.photos[0],false);imgs[0].alt=media[h.photos[0]]||h.name}
+        if(imgs[1]){imgs[1].src=asset(h.interior,false);imgs[1].alt=media[h.interior]||h.name}
+      }
+    }else if(page.startsWith('house-')){
+      const idx=houses.findIndex(x=>x.key===page.slice(6));
+      if(idx>=0){
+        const h=houses[idx], next=houses[(idx+1)%houses.length];
+        const lead=$('.room-lead');
+        if(lead)lead.classList.toggle('full-portrait',h.key==='2'&&h.photos[0]==='twoSun');
+        setBtn($('.room-cover .photo'),h.photos[0],false);
+        const strip=$('.room-photos');
+        if(strip){
+          const rest=[h.interior,...h.photos.filter((p,j)=>j>0&&p!==h.interior)];
+          strip.innerHTML=rest.map(k=>makePhotoBtn(k,'room',true)).join('');
+        }
+        const nextImg=$('.next-house > img');
+        if(nextImg){
+          const nid=next.key==='2'&&next.photos[0]==='twoSun'?'two':next.photos[0];
+          nextImg.src=asset(nid,false);nextImg.alt=media[nid]||next.name;
+        }
+      }
+    }else if(page==='gallery'){
+      const grid=$('.album-grid');
+      if(grid){
+        grid.innerHTML=photos.map(id=>'<figure data-category="'+(albumCats[id]||1)+'">'+makePhotoBtn(id,'album',true)+'<figcaption>'+esc(media[id]||'')+'</figcaption></figure>').join('');
+      }
+    }else if(page==='hall'){
+      if(services.hall.photos?.[0])setBtn($('.ceremony .photo'),services.hall.photos[0],false);
+    }else if(page==='museum'){
+      if(services.museum.photos?.length){
+        setBtn($('.museum-photo .photo'),services.museum.photos[1]||services.museum.photos[0],false);
+        setBtn($('.reel .photo'),services.museum.photos[0],false);
+      }
+      const nextImg=$('.next-house > img');
+      if(nextImg&&services.park.photos?.[0])nextImg.src=asset(services.park.photos[0],false);
+    }else if(page==='guide'){
+      if(services.park.photos?.[0])setBtn($('#park .photo'),services.park.photos[0],false);
+      const lakeBtn=$('#park button[data-image]');
+      if(lakeBtn&&services.park.photos?.[1])lakeBtn.dataset.image=services.park.photos[1];
+      if(services.sport.photos?.[0])setBtn($('#sport .photo'),services.sport.photos[0],false);
+    }else if(page==='contacts'){
+      const gateId=window.resortPhotoConfig.singles?.gate;
+      if(gateId)setBtn($('#route .photo'),gateId,false);
+    }
+  }
   const params=new URLSearchParams(location.search);
   const guests=Math.min(14,Math.max(1,parseInt(params.get('guests'),10)||2));
   if($('#request')){
@@ -194,14 +274,17 @@
   function show(step){
     index=(index+step+group.length)%group.length;
     const id=group[index].dataset.image;
-    image.src='assets/'+id+'.webp';image.alt=media[id];
-    $('.frame-controls p').textContent=media[id]+(group.length>1?'   ·   '+(index+1)+' / '+group.length:'');
+    image.src=asset(id,false);image.alt=media[id]||'';
+    $('.frame-controls p').textContent=(media[id]||'')+(group.length>1?'   ·   '+(index+1)+' / '+group.length:'');
     next.hidden=prev.hidden=group.length<2;
     if(!reduce.matches)image.animate([{opacity:.35,transform:'translateX('+step*15+'px)'},{opacity:1,transform:'none'}],{duration:260});
   }
-  all('[data-image]').forEach(btn=>btn.onclick=()=>{
+  document.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-image]');
+    if(!btn)return;
     group=all('[data-image]').filter(el=>el.dataset.albumName===btn.dataset.albumName&&!el.closest('[hidden]'));
     index=group.indexOf(btn);
+    if(index<0)return;
     show(0);viewer.showModal();
   });
   exit.onclick=()=>viewer.close();
