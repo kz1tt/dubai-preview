@@ -117,6 +117,10 @@
   }
   if(services.houses.tel!==services.hall.tel)$('.reach-us p').textContent='Гостевые дома';
   for(const a of all('[data-location]'))a.textContent=address;
+  if(/^https?:$/.test(location.protocol)&&!/^(?:127\.0\.0\.1|localhost)$/.test(location.hostname)&&!location.hostname.endsWith('.github.io')){
+    for(const el of all('[data-site-origin]'))el.textContent=location.origin+'/';
+    for(const el of all('[data-site-doc]'))el.textContent=location.origin+'/documents.html#'+el.dataset.siteDoc;
+  }
   for(const p of all('[data-service]'))p.innerHTML=services[p.dataset.service].desc;
   for(const p of all('[data-detail]'))p.innerHTML=houses.find(h=>h.key===p.dataset.detail).detail;
   for(const p of all('[data-rate]'))p.innerHTML=houses.find(h=>h.key===p.dataset.rate).rate;
