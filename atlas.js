@@ -102,7 +102,8 @@
       <a href="documents.html#pravila">Правила пребывания</a>
     </div></div>`;
   $('.endmark button').onclick=()=>scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
-  // Layered green spruce forest with crisp frost/snow rim on needles (set winterSeason=false in summer).
+  // Clean minimalist green spruce forest on rolling winter hills (set winterSeason=false in summer).
+  const winterSeason=true;
   function forest(){
     const canvas=$('.pines canvas');
     if(!canvas)return;
@@ -111,68 +112,117 @@
     if(!w||!h||canvas.width===Math.round(w*ratio)&&canvas.height===Math.round(h*ratio))return;
     canvas.width=w*ratio;canvas.height=h*ratio;
     ctx.scale(ratio,ratio);
-    const winterSeason=true;
-    let seed=2133;
-    const rand=()=>((seed=seed*16807%2147483647)/2147483647);
-    function sprucePoints(cx,baseY,size,sVal){
-      let s=sVal;
-      const rr=()=>((s=s*16807%2147483647)/2147483647);
-      const pts=[[cx,baseY-size]],right=[],steps=22;
-      for(let j=1;j<=steps;j++){
-        const d=j/(steps+1),br=(0.14+rr()*0.065)*size*Math.pow(d,0.78),yy=baseY-size+size*d;
-        pts.push([cx-br*0.36,yy-size*0.055]);
-        for(let l=0;l<6;l++)pts.push([cx-br*(0.45+l*0.10),yy+br*(0.085*l+rr()*0.15)]);
-        right.push([br*(0.76+rr()*0.38),yy]);
-      }
-      for(const [br,yy] of right.reverse()){
-        for(let l=5;l>=0;l--)pts.push([cx+br*(0.45+l*0.10),yy+br*(0.085*l+rr()*0.15)]);
-        pts.push([cx+br*0.36,yy-size*0.055]);
-      }
-      return pts;
-    }
-    function trace(pts,dx=0,dy=0){
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0]+dx,pts[0][1]+dy);
-      for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0]+dx,pts[i][1]+dy);
-      ctx.closePath();
-    }
-    function drawLayer(color,baseK,sizeK,stepK,snowAlpha){
-      const base=h*baseK;
-      ctx.fillStyle=color;
-      ctx.fillRect(0,base,w,h);
-      for(let x=-10;x<w+18;){
-        const scale=0.62+0.32*Math.cos(2*Math.PI*x/w)+0.12*Math.sin(10*Math.PI*x/w+baseK*10);
-        const size=h*sizeK*(0.48+rand()*0.68)*scale+10;
-        const pts=sprucePoints(x,base+3,size,Math.floor(rand()*999999)+1);
-        if(winterSeason&&snowAlpha>0){
-          ctx.fillStyle='rgba(250,252,252,'+snowAlpha+')';
-          trace(pts,0.6,-2.2);ctx.fill();
-          ctx.fillStyle='rgba(246,250,250,'+(snowAlpha*0.65).toFixed(2)+')';
-          trace(pts,-0.8,-1.4);ctx.fill();
+    const hillY=(x,baseK,amp,freq,phase)=>h*baseK+Math.sin(x/freq+phase)*amp+Math.cos(x/(freq*0.52)+phase*1.4)*amp*0.38;
+    const drawHill=(baseK,amp,freq,phase,fill)=>{
+      ctx.fillStyle=fill;
+      ctx.beginPath();ctx.moveTo(0,h);
+      for(let x=0;x<=w+16;x+=16)ctx.lineTo(x,hillY(x,baseK,amp,freq,phase));
+      ctx.lineTo(w,h);ctx.closePath();ctx.fill();
+    };
+    const drawPine=(cx,by,th,tw,leftCol,rightCol,trunkCol,snowCaps)=>{
+      const trW=Math.max(1.2,tw*0.11);
+      ctx.fillStyle=trunkCol;
+      ctx.fillRect(cx-trW,by-th*0.13,trW*2,th*0.14+2);
+      const tiers=[[0,0.34,0.42],[0.22,0.62,0.72],[0.46,0.90,1.0]];
+      for(const [tTop,tBot,tW] of tiers){
+        const y0=by-th*(1-tTop),y1=by-th*(1-tBot),hw=tw*0.5*tW;
+        ctx.fillStyle=leftCol;
+        ctx.beginPath();ctx.moveTo(cx,y0);ctx.lineTo(cx-hw,y1);ctx.lineTo(cx,y1+th*0.035);ctx.closePath();ctx.fill();
+        ctx.fillStyle=rightCol;
+        ctx.beginPath();ctx.moveTo(cx,y0);ctx.lineTo(cx,y1+th*0.035);ctx.lineTo(cx+hw,y1);ctx.closePath();ctx.fill();
+        if(winterSeason&&snowCaps){
+          const sy=y0+(y1-y0)*0.36,sw=hw*0.38;
+          ctx.fillStyle='rgba(248,250,250,0.86)';
+          ctx.beginPath();ctx.moveTo(cx,y0);ctx.lineTo(cx-sw,sy);ctx.lineTo(cx,sy-th*0.02);ctx.lineTo(cx+sw,sy);ctx.closePath();ctx.fill();
         }
-        ctx.fillStyle=color;
-        trace(pts);ctx.fill();
-        x+=Math.max(6,size*(stepK+rand()*0.10));
       }
+    };
+    let seed=7711;
+    const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+    const sc=h/190;
+    // Distant misty hill + pines
+    drawHill(0.70,9*sc,170,0.3,winterSeason?'#cddddd':'#c3d8ce');
+    for(let x=8;x<w+20;x+=18+rand()*26){
+      const by=hillY(x,0.70,9*sc,170,0.3)+3*sc,th=(28+rand()*32)*sc;
+      drawPine(x,by,th,th*0.46,'#a3bdb8','#95b0aa','#87a19c',false);
     }
-    drawLayer('#92aea8',0.70,0.36,0.085,0.60);
-    drawLayer('#527e70',0.79,0.44,0.095,0.78);
-    drawLayer('#265244',0.88,0.48,0.105,0.92);
-    // Soft snowdrift ribbon blending seamlessly into footer #e8e4da
-    ctx.fillStyle='#e8e4da';
-    ctx.beginPath();ctx.moveTo(0,h);
-    for(let x=0;x<=w+25;x+=25){
-      ctx.lineTo(x,h*0.915+Math.sin(x/145)*4+Math.cos(x/72)*1.5);
+    // Mid hill + soft green pines
+    drawHill(0.76,8*sc,150,1.8,winterSeason?'#c2d4d0':'#9ec2b0');
+    for(let x=-4;x<w+20;x+=22+rand()*34){
+      const by=hillY(x,0.76,8*sc,150,1.8)+4*sc,th=(36+rand()*38)*sc;
+      drawPine(x,by,th,th*0.47,'#699486','#5c8678','#4f7367',true);
     }
-    ctx.lineTo(w,h);ctx.closePath();ctx.fill();
+    // Foreground snow hill + rich green pines
+    drawHill(0.84,7*sc,190,3.2,winterSeason?'#eef0ec':'#6f9e85');
+    for(let x=12;x<w+20;x+=34+rand()*52){
+      const by=hillY(x,0.84,7*sc,190,3.2)+5*sc,th=(42+rand()*44)*sc;
+      drawPine(x,by,th,th*0.48,'#356655','#295848','#234a3c',true);
+    }
+    // Seamless ground slope into #e8e4da footer
+    drawHill(0.90,5*sc,160,0.9,'#e8e4da');
+    // Light static flakes across the pine sky so it matches falling site snow
     if(winterSeason){
-      const count=Math.min(80,Math.round(w/18));
-      for(let i=0;i<count;i++){
-        const sx=rand()*w,sy=rand()*h*0.86,sr=0.7+rand()*1.3;
-        ctx.fillStyle='rgba(255,255,255,'+(0.45+rand()*0.4).toFixed(2)+')';
-        ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fill();
+      const n=Math.min(70,Math.round(w/22));
+      for(let i=0;i<n;i++){
+        ctx.fillStyle='rgba(255,255,255,'+(0.5+rand()*0.4).toFixed(2)+')';
+        ctx.beginPath();ctx.arc(rand()*w,rand()*h*0.82,0.9+rand()*1.5,0,Math.PI*2);ctx.fill();
       }
     }
+  }
+  // Gentle site-wide snowfall down to the footer pines (on home page it fades in below the hero so it doesn't duplicate scene.js snow).
+  if(winterSeason&&!reduce.matches){
+    const sc=document.createElement('canvas');
+    sc.className='site-snow';
+    sc.setAttribute('aria-hidden','true');
+    document.body.append(sc);
+    const sctx=sc.getContext('2d');
+    let sw=0,sh=0,flakes=[];
+    const resizeSnow=()=>{
+      const ratio=Math.min(devicePixelRatio||1,2);
+      sw=innerWidth;sh=innerHeight;
+      sc.width=Math.round(sw*ratio);sc.height=Math.round(sh*ratio);
+      sctx.setTransform(ratio,0,0,ratio,0,0);
+      const target=sw<640?22:40;
+      if(flakes.length!==target){
+        flakes=Array.from({length:target},()=>({
+          x:Math.random()*sw,y:Math.random()*sh,
+          r:1.1+Math.random()*2.1,
+          vy:18+Math.random()*28,
+          vx:-10+Math.random()*20,
+          wob:Math.random()*Math.PI*2,
+          a:0.35+Math.random()*0.42
+        }));
+      }
+    };
+    const updateHomeOpacity=()=>{
+      if(page==='home'){
+        const show=scrollY>innerHeight*0.7;
+        sc.style.opacity=show?'1':'0';
+      }
+    };
+    resizeSnow();
+    updateHomeOpacity();
+    addEventListener('resize',resizeSnow,{passive:true});
+    if(page==='home')addEventListener('scroll',updateHomeOpacity,{passive:true});
+    let last=performance.now();
+    const tick=now=>{
+      const dt=Math.min(0.05,(now-last)/1000);last=now;
+      sctx.clearRect(0,0,sw,sh);
+      if(sc.style.opacity!=='0'){
+        for(const f of flakes){
+          f.wob+=dt*1.1;
+          f.x+=(f.vx+Math.sin(f.wob)*10)*dt;
+          f.y+=f.vy*dt;
+          if(f.y>sh+8){f.y=-8;f.x=Math.random()*sw}
+          if(f.x>sw+8)f.x=-8;
+          if(f.x<-8)f.x=sw+8;
+          sctx.fillStyle='rgba(255,255,255,'+f.a.toFixed(2)+')';
+          sctx.beginPath();sctx.arc(f.x,f.y,f.r,0,Math.PI*2);sctx.fill();
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
   const watch=new IntersectionObserver(([entry])=>{
     if(!entry.isIntersecting)return;

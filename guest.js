@@ -547,6 +547,23 @@
       const h=houses[i],path='house-'+h.key+'.html';
       $('#stay-name').textContent=h.name;
       $('#stay-story').textContent=h.story;
+      let meta=document.querySelector('#stay-meta');
+      if(!meta){
+        meta=document.createElement('div');
+        meta.id='stay-meta';
+        meta.className='stay-meta';
+        $('#stay-story').after(meta);
+      }
+      const tbl=String(h.tableCount||'').replace(/^до\s+/i,'');
+      const bathLine=h.bathPrice==='Включена'?'Баня включена':'Баня '+h.bathPrice;
+      const priceRow=h.customRate
+        ?'<span class="stay-price"><strong>'+h.rate+'</strong></span>'
+        :'<span class="stay-price">Вс–Чт <strong>'+h.weekdayPrice+'</strong> · Пт–Сб <strong>'+h.weekendPrice+'</strong> · '+bathLine+'</span>';
+      meta.innerHTML='<div class="seat-stats stay-stats">'+
+        '<div class="seat-stat"><span>Спальных мест</span><strong>'+h.sleepCount+'</strong></div>'+
+        '<div class="seat-stat"><span>За столом до</span><strong>'+tbl+'</strong></div>'+
+        '</div>'+priceRow+
+        '<span class="stay-holiday">'+esc(window.resortCatalog.priceNote||'')+'</span>';
       room.href=zoom.href=path;
       zoom.setAttribute('aria-label',h.name);
       $('.door').src=asset(h.photos[0]);
