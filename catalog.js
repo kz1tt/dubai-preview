@@ -54,19 +54,19 @@
   };
   // Primary and extra beds are separate. Dining seats don't count towards sleeping capacity.
   const houses=[
-    {key:'2', beds:4, extra:2, photos:['twoSun','table'], feature:'Бильярд и стол на 8 человек',
+    {key:'2', beds:4, extra:2, seatLabel:'8–10 мест', photos:['twoSun','table'], feature:'Бильярд и стол на 8 человек',
       interior:'table', story:'За столом хватит места для восьмерых. После ужина можно сыграть в бильярд, а на ночь остаться вшестером.',
       detail:'В доме две спальни с двуспальными кроватями и гостиная с русским бильярдом. За столом на кухне поместятся восемь человек.'},
-    {key:'3', beds:4, extra:2, photos:['three','green'], feature:'Бильярд и стол на 10 человек',
+    {key:'3', beds:4, extra:2, seatLabel:'8–10 мест', photos:['three','green'], feature:'Бильярд и стол на 10 человек',
       interior:'green', story:'В гостиной играют в русский бильярд, а на кухне за одним столом поместятся десять человек.',
       detail:'Две спальни с двуспальными кроватями и гостиная с русским бильярдом. Для малыша можно попросить детскую кроватку.'},
-    {key:'4', beds:12, extra:2, photos:['fourWinter','fourDining'], feature:'Баня входит в стоимость',
+    {key:'4', beds:12, extra:2, seatLabel:'20 мест', photos:['fourWinter','fourDining'], feature:'Баня входит в стоимость',
       interior:'fourDining', story:'Здесь могут переночевать до 14 гостей. Во дворе есть беседка, а баня уже входит в стоимость.',
       detail:'В зале за столом поместятся 20 человек. Для ночёвки есть шесть спален на двух этажах, в каждой свой душ и туалет. Баня входит в стоимость.'},
-    {key:'9', beds:6, extra:2, photos:['winterNine','kitchen'], feature:'Камин и русский бильярд',
+    {key:'9', beds:6, extra:2, seatLabel:'8–10 мест', photos:['winterNine','kitchen'], feature:'Камин и русский бильярд',
       interior:'kitchen', story:'После прогулки среди берёз можно заварить чай у камина или сыграть в русский бильярд. В доме две спальни.',
       detail:'На кухне можно посидеть у камина, в гостиной сыграть в русский бильярд. В каждой из двух спален есть свой душ и туалет.'},
-    {key:'deer', beds:6, extra:6, photos:['huntingWinter'], feature:'Баня и стол на 15 человек',
+    {key:'deer', beds:6, extra:6, seatLabel:'15 мест', photos:['huntingWinter'], feature:'Баня и стол на 15 человек',
       interior:'huntingPool', story:'Два этажа, бильярдная и стол на 15 человек. Спальных мест 12. Баня входит в стоимость проживания.',
       detail:'Два этажа, три двуспальные кровати и стол на пятнадцать человек. Баня входит в стоимость.'}
   ].map(h=>({...h,capacity:h.beds+h.extra,name:h.key==='deer'?'Охотничий дом':'Дом № '+h.key}));

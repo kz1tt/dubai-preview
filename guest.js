@@ -49,8 +49,9 @@
       }).join('')+'</div><button class="find" data-panel="contacts">'+icon('phone')+'Все контакты</button>';
   }
   function keyFob(h,i,lobby=false){
-    const stamp=h.key==='deer'?'<use href="#stag"/>':'<text x="40" y="'+(h.key==='2'?81:77)+'">'+h.key+'</text>';
-    return '<button class="room-key" data-'+(lobby?'lobby-':'')+'unit="'+i+'" aria-label="'+h.name+', до '+h.capacity+' гостей" aria-pressed="'+(i===cabin)+'">'+
+    const stamp=h.key==='deer'?'<text class="deer-label" x="40" y="75" text-anchor="middle">Охотн.</text>':'<text x="40" y="'+(h.key==='2'?81:77)+'">'+h.key+'</text>';
+    const seats=h.seatLabel||(h.capacity+' мест');
+    return '<button class="room-key" data-'+(lobby?'lobby-':'')+'unit="'+i+'" aria-label="'+h.name+', '+seats+'" aria-pressed="'+(i===cabin)+'">'+
       '<svg class="pendant" viewBox="0 0 80 124" aria-hidden="true">'+
         '<path d="M37 38C15 32 26 10 40 10S61 36 42 39" fill="none" stroke="#50321d" stroke-width="4"/>'+
         '<path d="M37 38C15 32 26 10 40 10S61 36 42 39" fill="none" stroke="url(#ring)" stroke-width="2.8"/>'+
@@ -60,7 +61,7 @@
         '<path d="M40 38C60 37 59 10 40 10" fill="none" stroke="#5b3e23" stroke-width="4.3" stroke-linecap="round"/>'+
         '<path d="M40 37C60 36 59 9 40 9" fill="none" stroke="url(#ring)" stroke-width="3" stroke-linecap="round"/>'+
       '</svg><svg class="peg" viewBox="0 0 80 24" aria-hidden="true"><circle cx="40" cy="12" r="8" fill="#221415"/><circle cx="40" cy="11" r="7.5" fill="url(#stud)"/></svg>'+
-      '<span>'+h.capacity+' мест</span></button>';
+      '<span>'+seats+'</span></button>';
   }
   function cabinPicture(i){
     const h=houses[i];

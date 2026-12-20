@@ -567,3 +567,6 @@ body{overflow-x:clip}
 @media(max-width:760px){
   .numbers .contact-ways{justify-content:flex-start}
 }
+/* Hunting house keychain text label & single-line seat captions under keys */
+.pendant text.deer-label,.crest text.deer-label{font:600 13.5px Onest,Arial,sans-serif;letter-spacing:-.02em;text-anchor:middle}
+.room-key span{white-space:nowrap;font-size:clamp(10px,2.75cqw,15px)}
