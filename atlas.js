@@ -160,69 +160,189 @@
     }
     // Seamless ground slope into #e8e4da footer
     drawHill(0.90,5*sc,160,0.9,'#e8e4da');
-    // Light static flakes across the pine sky so it matches falling site snow
-    if(winterSeason){
-      const n=Math.min(70,Math.round(w/22));
-      for(let i=0;i<n;i++){
-        ctx.fillStyle='rgba(255,255,255,'+(0.5+rand()*0.4).toFixed(2)+')';
-        ctx.beginPath();ctx.arc(rand()*w,rand()*h*0.82,0.9+rand()*1.5,0,Math.PI*2);ctx.fill();
-      }
-    }
   }
-  // Gentle site-wide snowfall down to the footer pines (on home page it fades in below the hero so it doesn't duplicate scene.js snow).
+  // Site-wide snowfall synchronized with hero scene.js (exact same sprites, 6-fold crystals, bokeh, wind, mouse breeze & mobile strips).
   if(winterSeason&&!reduce.matches){
-    const sc=document.createElement('canvas');
-    sc.className='site-snow';
-    sc.setAttribute('aria-hidden','true');
-    document.body.append(sc);
-    const sctx=sc.getContext('2d');
-    let sw=0,sh=0,flakes=[];
-    const resizeSnow=()=>{
-      const ratio=Math.min(devicePixelRatio||1,2);
-      sw=innerWidth;sh=innerHeight;
-      sc.width=Math.round(sw*ratio);sc.height=Math.round(sh*ratio);
-      sctx.setTransform(ratio,0,0,ratio,0,0);
-      const target=sw<640?22:40;
-      if(flakes.length!==target){
-        flakes=Array.from({length:target},()=>({
-          x:Math.random()*sw,y:Math.random()*sh,
-          r:1.1+Math.random()*2.1,
-          vy:18+Math.random()*28,
-          vx:-10+Math.random()*20,
-          wob:Math.random()*Math.PI*2,
-          a:0.35+Math.random()*0.42
-        }));
-      }
+    const phone=matchMedia('(pointer:coarse), (max-width:840px)');
+    const lerp=(a,b,t)=>a+(b-a)*t;
+    const clamp=n=>Math.max(0,Math.min(1,n));
+    const makeSprite=(rgb,core)=>{
+      const sprite=document.createElement('canvas');
+      sprite.width=sprite.height=64;
+      const c=sprite.getContext('2d'),fill=c.createRadialGradient(32,32,0,32,32,32);
+      fill.addColorStop(0,'rgba('+rgb+',1)');
+      fill.addColorStop(core,'rgba('+rgb+',.9)');
+      fill.addColorStop(.52,'rgba('+rgb+','+(core>.18?.48:.22)+')');
+      fill.addColorStop(1,'rgba('+rgb+',0)');
+      c.fillStyle=fill;c.fillRect(0,0,64,64);
+      return sprite;
     };
-    const updateHomeOpacity=()=>{
-      if(page==='home'){
-        const show=scrollY>innerHeight*0.7;
-        sc.style.opacity=show?'1':'0';
-      }
-    };
-    resizeSnow();
-    updateHomeOpacity();
-    addEventListener('resize',resizeSnow,{passive:true});
-    if(page==='home')addEventListener('scroll',updateHomeOpacity,{passive:true});
-    let last=performance.now();
-    const tick=now=>{
-      const dt=Math.min(0.05,(now-last)/1000);last=now;
-      sctx.clearRect(0,0,sw,sh);
-      if(sc.style.opacity!=='0'){
-        for(const f of flakes){
-          f.wob+=dt*1.1;
-          f.x+=(f.vx+Math.sin(f.wob)*10)*dt;
-          f.y+=f.vy*dt;
-          if(f.y>sh+8){f.y=-8;f.x=Math.random()*sw}
-          if(f.x>sw+8)f.x=-8;
-          if(f.x<-8)f.x=sw+8;
-          sctx.fillStyle='rgba(255,255,255,'+f.a.toFixed(2)+')';
-          sctx.beginPath();sctx.arc(f.x,f.y,f.r,0,Math.PI*2);sctx.fill();
+    const makeCrystal=kind=>{
+      const flake=document.createElement('canvas');
+      flake.width=flake.height=128;
+      const c=flake.getContext('2d');
+      c.translate(64,64);c.strokeStyle='#eef8ff';c.lineWidth=kind===2?3.5:4.7;c.lineCap='round';
+      for(let arm=0;arm<6;arm++){
+        c.rotate(Math.PI/3);
+        c.beginPath();c.moveTo(0,0);c.lineTo(0,-56);
+        for(const sign of [-1,1]){
+          c.moveTo(0,-35);c.lineTo(14*sign,-49);
+          c.moveTo(0,-23);c.lineTo((kind===1?10:17)*sign,-34);
+          c.moveTo(0,-15);c.lineTo(11*sign,-18);
+          if(kind!==1){c.lineTo(15*sign,-8);c.lineTo(0,-15)}
+          if(kind===2){c.lineTo(0,-45);c.lineTo(7*sign,-53)}
         }
+        c.stroke();
       }
-      requestAnimationFrame(tick);
+      return flake;
     };
-    requestAnimationFrame(tick);
+    const snowSprite=makeSprite('245,250,255',.27);
+    const blurSprite=makeSprite('240,247,255',.07);
+    const crystals=[0,1,2].map(makeCrystal);
+    const snowLayer=document.createElement('div');
+    snowLayer.className='site-snow';
+    snowLayer.setAttribute('aria-hidden','true');
+    const sc=document.createElement('canvas');
+    const strips=document.createElement('div');
+    strips.className='site-snow-strips';
+    snowLayer.append(sc,strips);
+    document.body.append(snowLayer);
+    const sctx=sc.getContext('2d');
+    const hero=page==='home'?$('.resort'):null;
+    const pinesEl=$('.pines');
+    const valleyEl=$('.valley');
+    let sw=0,sh=0,specks=[],frame=0,previous=0,seconds=0,live=false,clippedOut=false,paintedW=0;
+    const pointer={x:-900,y:-900,vx:0,vy:0};
+    const paintStrips=(w,h)=>{
+      if(paintedW===w&&strips.childElementCount)return;
+      paintedW=w;
+      const stripW=w+48;
+      const fragment=document.createDocumentFragment();
+      for(let i=0;i<3;i++){
+        const strip=document.createElement('canvas');
+        const ratio=Math.min(1.5,devicePixelRatio||1);
+        strip.width=Math.round(stripW*ratio);
+        strip.height=2*Math.round(h*ratio);
+        const ctx=strip.getContext('2d');
+        ctx.scale(strip.width/stripW,strip.height/(2*h));
+        const n=Math.ceil(w*h/[4100,7000,14200][i]);
+        for(let j=0;j<n;j++){
+          const x=Math.random()*stripW,y=Math.random()*(h-26)+13;
+          const star=j%31===0&&i!==0;
+          const r=star?10+Math.random()*9:(2.1+Math.random()*2.2+i*2.7)*(j%13===2?1.9:1);
+          const angle=Math.random()*Math.PI;
+          ctx.globalAlpha=star?.59:.31+Math.random()*.58;
+          for(const offset of [0,h]){
+            ctx.save();ctx.translate(x,y+offset);ctx.rotate(angle);
+            ctx.drawImage(star?crystals[j%3]:r>10?blurSprite:snowSprite,-r/2,-r/2,r,r);ctx.restore();
+          }
+        }
+        strip.style.animationDuration=h/[16,30,51][i]+'s';
+        strip.style.animationDelay=-i*2.8+'s';
+        fragment.append(strip);
+      }
+      strips.replaceChildren(fragment);
+    };
+    const fitSnow=()=>{
+      const w=innerWidth,h=innerHeight;
+      if(!w||!h)return;
+      if(phone.matches){
+        sc.hidden=true;strips.hidden=false;
+        paintStrips(w,h);
+        return;
+      }
+      sc.hidden=false;strips.hidden=true;
+      if(w===sw&&h===sh)return;
+      sw=w;sh=h;
+      const density=Math.min(devicePixelRatio||1,1.65,Math.sqrt(3000000/(sw*sh)));
+      sc.width=Math.round(sw*density);sc.height=Math.round(sh*density);
+      sctx.setTransform(density,0,0,density,0,0);
+      const sizeFactor=Math.min(1,sw/1050+.51);
+      specks=Array.from({length:Math.min(600,Math.ceil(sw*sh/3000)+49)},(_,index)=>{
+        const depth=Math.random()**2;
+        return {x:Math.random()*sw,y:Math.random()*sh,z:depth,
+          wave:Math.random()*Math.PI*2,rate:.37+Math.random()*.84,
+          vx:0,vy:0,r:(1.8+depth*4.4+Math.random()*1.8+(index%19===0?depth*14:0))*sizeFactor,
+          brightness:.28+Math.random()*.53};
+      });
+    };
+    const drawSnow=dt=>{
+      sctx.clearRect(0,0,sw,sh);
+      const breeze=6*Math.sin(seconds*.55)+3*Math.cos(seconds*1.1);
+      pointer.vx*=Math.exp(-dt*5);pointer.vy*=Math.exp(-dt*5);
+      for(let i=0;i<specks.length;i++){
+        const s=specks[i],t=s.wave+seconds*s.rate;
+        const drift=Math.sin(t);
+        const dx=s.x-pointer.x,dy=s.y-pointer.y;
+        const force=clamp(1-(dx*dx+dy*dy)/22000);
+        s.vx=lerp(s.vx,force*pointer.vx*(1+s.z)*3.2,dt*4);
+        s.vy=lerp(s.vy,force*pointer.vy*3,dt*4);
+        s.x+=(8+breeze+drift*(9+s.z*13)+s.vx)*dt;
+        s.y+=(11+s.z*47+7*Math.sin(t*.7))*dt+s.vy*dt;
+        if(s.x>sw+12)s.x=-11;
+        if(s.x<-12)s.x=sw+11;
+        if(s.y>sh+12)s.y=-11;
+        if(s.y<-12)s.y=sh+11;
+        const r=s.r;
+        sctx.globalAlpha=s.brightness*(.83+drift*.15);
+        if(i%31===0){
+          const d=(14+s.z*15)*Math.min(1,sw/900+.54);
+          sctx.save();
+          sctx.translate(s.x,s.y);
+          sctx.rotate(t*(i%2?.47:-.37));
+          sctx.scale(.77+.21*Math.sin(t*.6),1);
+          sctx.globalAlpha=.43+.22*drift;
+          sctx.drawImage(crystals[i%3],-d/2,-d/2,d,d);
+          sctx.restore();
+        }else sctx.drawImage(r>8?blurSprite:snowSprite,s.x-r/2,s.y-r/2,r,r);
+      }
+      sctx.globalAlpha=1;
+    };
+    const updateClip=()=>{
+      const vh=innerHeight;
+      const top=hero?Math.max(0,Math.round(hero.getBoundingClientRect().bottom)):0;
+      let bottom=0;
+      if(pinesEl){
+        const pr=pinesEl.getBoundingClientRect();
+        if(pr.height>0)bottom=Math.max(0,Math.round(vh-pr.bottom));
+        else if(valleyEl)bottom=Math.max(0,Math.round(vh-valleyEl.getBoundingClientRect().top));
+      }else if(valleyEl){
+        bottom=Math.max(0,Math.round(vh-valleyEl.getBoundingClientRect().top));
+      }
+      const nextOut=top+bottom>=vh;
+      snowLayer.style.clipPath=top||bottom?`inset(${top}px 0 ${bottom}px 0)`:'none';
+      snowLayer.style.visibility=nextOut?'hidden':'visible';
+      if(nextOut!==clippedOut){clippedOut=nextOut;runSnow()}
+    };
+    const tick=now=>{
+      if(!live)return;
+      const dt=Math.max(.001,Math.min(.045,(now-previous)/1000));
+      previous=now;seconds+=dt;
+      drawSnow(dt);
+      frame=requestAnimationFrame(tick);
+    };
+    const runSnow=()=>{
+      const enabled=!clippedOut&&!document.hidden&&!reduce.matches&&!document.querySelector('dialog[open]:not([data-view="menu"])');
+      live=enabled&&!phone.matches;
+      strips.classList.toggle('paused',!enabled);
+      cancelAnimationFrame(frame);
+      if(live){previous=performance.now();frame=requestAnimationFrame(tick)}
+    };
+    fitSnow();updateClip();runSnow();
+    addEventListener('resize',()=>{fitSnow();updateClip();runSnow()},{passive:true});
+    addEventListener('scroll',updateClip,{passive:true});
+    document.addEventListener('visibilitychange',runSnow);
+    phone.addEventListener('change',()=>{fitSnow();updateClip();runSnow()});
+    const dlgObs=new MutationObserver(runSnow);
+    const watchDialogs=()=>{for(const d of all('dialog'))if(!d.dataset.snowObs){d.dataset.snowObs='1';dlgObs.observe(d,{attributes:true,attributeFilter:['open','data-view']})}};
+    watchDialogs();
+    new MutationObserver(watchDialogs).observe(document.body,{childList:true});
+    addEventListener('pointermove',e=>{
+      if(!live||e.pointerType!=='mouse')return;
+      pointer.vx=e.movementX;pointer.vy=e.movementY;
+      pointer.x=e.clientX;pointer.y=e.clientY;
+    },{passive:true});
+    document.documentElement.addEventListener('pointerleave',()=>{pointer.x=-900});
   }
   const watch=new IntersectionObserver(([entry])=>{
     if(!entry.isIntersecting)return;
