@@ -4,7 +4,9 @@
   const preview=window.resortStatic===true;
   const guestCount=n=>n===1?'1 гость':n<=4?n+' гостя':n+' гостей';
   const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
-  const linkTo=s=>'tel:+'+s.tel.replace(/\D/g,'');
+  const digitsOf=tel=>{const d=String(tel||'').replace(/\D/g,'');return d.length===11&&d[0]==='8'?'7'+d.slice(1):d};
+  const linkTo=s=>'tel:+'+digitsOf(s.tel);
+  const waUrl=(tel,text='')=>'https://wa.me/'+digitsOf(tel)+(text?'?text='+encodeURIComponent(text):'');
   const title=text=>'<h2 id="panel-title" class="display" tabindex="-1">'+text+'</h2>';
   const para=text=>'<p class="desc">'+text+'</p>';
   const dayInKazan=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(Date.now());
@@ -24,16 +26,34 @@
       '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'+
       '<div class="wide"><p class="fineprint">Заявка поступит администратору. Бронирование подтверждается по телефону.</p>'+
       '<button class="pill filled" type="submit">Оставить заявку '+icon('arrow')+'</button>'+
+      '<a class="way-chip way-wa booking-wa" data-booking-wa="'+h.key+'" href="'+waUrl(tel.tel)+'" target="_blank" rel="noopener">Написать в WhatsApp '+icon('diagonal')+'</a>'+
       '<p class="legal-consent">Нажимая кнопку, вы соглашаетесь с <a href="documents.html#privacy">политикой конфиденциальности</a> и <a href="documents.html#offer">договором-офертой</a>.</p>')+
       '<p class="result" role="status"></p></div></form>'+
       '<a class="find direct" href="'+linkTo(tel)+'">'+icon('phone')+tel.tel+'</a>';
   }
 
+  function updateBookingWa(form){
+    if(!form)return;
+    const link=form.querySelector('[data-booking-wa]');
+    if(!link)return;
+    const house=window.resortCatalog.houses.find(item=>item.key===form.dataset.key);
+    if(!house)return;
+    const fmt=s=>s?s.split('-').reverse().join('.'):'';
+    const a=form.elements.start?.value||'',b=form.elements.end?.value||'',g=form.elements.guests?.value||'2';
+    const text='Здравствуйте! Подскажите, пожалуйста, свободен ли '+house.name.toLowerCase()+
+      (a&&b?' с '+fmt(a)+' по '+fmt(b):'')+'? Нас будет '+g+'. Сколько стоит проживание?';
+    link.href=waUrl(services.houses.tel,text);
+  }
+  document.addEventListener('change',e=>{
+    const f=e.target.closest?.('.inquiry');
+    if(f)updateBookingWa(f);
+  });
   document.addEventListener('change',e=>{
     if(!e.target.matches('.inquiry [name=start]')||!e.target.valueAsDate)return;
     const end=e.target.form.elements.end;
     end.min=new Date(e.target.valueAsNumber+86400000).toISOString().slice(0,10);
     if(!end.value||end.value<end.min)end.value=end.min;
+    updateBookingWa(e.target.form);
   });
   if(preview)document.addEventListener('input',e=>{
     const form=e.target.closest('.inquiry');
@@ -151,6 +171,7 @@
         departure=false;
       }
       paint();
+      updateBookingWa(form);
     });
     document.addEventListener('change',e=>{
       if(e.target!==start&&e.target!==end)return;
@@ -160,6 +181,7 @@
       show();
     });
     show();
+    updateBookingWa(form);
   }
   window.stayCalendar=stayCalendar;
   window.resortInquiry=inquiry;

@@ -21,14 +21,16 @@
       '<a href="#gallery" data-panel="gallery"><span>Фотографии</span></a>'+
       '<a href="#route" data-panel="route"><span>Как добраться</span></a></nav>';
   }
-  const linkTo=item=>(item.messenger?'https://max.ru/chat/':'tel:+')+item.tel.replace(/\D/g,'');
+  const digitsOf=item=>{const d=String(item.tel||'').replace(/\D/g,'');return d.length===11&&d[0]==='8'?'7'+d.slice(1):d};
+  const linkTo=item=>item.max?item.max:'tel:+'+digitsOf(item);
+  const waTo=item=>'https://wa.me/'+digitsOf(item);
   const external='target="_blank" rel="noopener noreferrer"';
   function directory(){
     const number=(key,caption)=>{
       const item=services[key];
-      return '<a class="call-line" href="'+linkTo(item)+'" '+(item.messenger?external:'')+'>'+
+      return '<a class="call-line" href="tel:+'+digitsOf(item)+'">'+
         '<span class="line-name">'+(caption||item.name)+'</span>'+
-        '<span class="digits">'+(item.messenger?'Написать в MAX '+icon('diagonal'):item.tel)+'</span></a>';
+        '<span class="digits">'+item.tel+'</span></a>';
     };
     return title('Контакты')+'<section class="book">'+
       (services.hall.tel===services.houses.tel?number('houses','Дома и банкетный зал'):number('houses')+number('hall'))+number('museum')+
@@ -39,8 +41,8 @@
   function fieldGuide(){
     return title('Гид по комплексу')+'<div class="places">'+
       guide.map(key=>{
-        const {name,desc,tel,messenger,photos}=services[key];
-        const call=tel?'<a href="'+linkTo(services[key])+'" '+(messenger?external:'')+'>'+(messenger?'Написать в MAX':icon('phone')+tel)+'</a>':'';
+        const {name,desc,tel,max,photos}=services[key];
+        const call=tel?'<a href="tel:+'+digitsOf(services[key])+'">'+icon('phone')+tel+'</a><a href="'+waTo(services[key])+'" '+external+'>WhatsApp '+icon('diagonal')+'</a>'+(max?'<a href="'+max+'" '+external+'>MAX '+icon('diagonal')+'</a>':''):'';
         const album=photos?'<button data-photos="'+photos.join(',')+'" data-index="0">'+icon('photo')+'Фотографии</button>':'';
         return '<section><h3><button data-spot="'+key+'" aria-controls="info-'+key+'" aria-expanded="'+(spot===key)+'">'+name+'</button></h3>'+
           '<div id="info-'+key+'" class="more" '+(spot===key?'':'inert')+'><div>'+para(desc)+'<div class="ways">'+album+call+'</div></div></div></section>';
@@ -224,7 +226,9 @@
     const digits=item.tel.replace(/\D/g,'');
     const link=linkTo(item);
     return '<div class="contact-card"><div class="number"><span>'+item.tel+'</span><button class="circle copy" data-copy="+'+digits+'" aria-label="Скопировать номер">'+icon('copy')+'</button></div>'+
-      '<a class="pill filled" href="'+link+'" '+(item.messenger?'target="_blank" rel="noopener noreferrer"':'')+'>'+icon(item.messenger?'diagonal':'phone')+(item.messenger?'Написать в MAX':'Позвонить')+'</a>'+
+      '<a class="pill filled" href="tel:+'+digitsOf(item)+'">'+icon('phone')+'Позвонить</a>'+
+      '<a class="pill" href="'+waTo(item)+'" target="_blank" rel="noopener noreferrer">WhatsApp '+icon('diagonal')+'</a>'+
+      (item.max?'<a class="pill" href="'+item.max+'" target="_blank" rel="noopener noreferrer">MAX '+icon('diagonal')+'</a>':'')+
       '<span class="feedback" aria-live="polite"></span></div>';
   }
   function photoStrip(keys) {

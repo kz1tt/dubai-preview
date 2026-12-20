@@ -547,3 +547,23 @@ body{overflow-x:clip}
 .valley-legal a:hover{color:white}
 .inquiry .legal-consent{font-size:12.5px;line-height:1.45;opacity:.82;margin:8px 0 0}
 .inquiry .legal-consent a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* Compact messenger chooser (WhatsApp / MAX) next to phone numbers */
+.contact-ways{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;vertical-align:middle}
+.hall-ways{display:flex;margin-top:14px}
+.numbers .contact-ways{justify-content:flex-end}
+.way-chip{display:inline-flex!important;align-items:center;gap:6px;padding:7px 13px;border-radius:99px;font:500 13.5px/1.2 Onest,Arial,sans-serif!important;text-decoration:none!important;white-space:nowrap;border:1px solid currentColor;transition:background .2s,color .2s,opacity .2s;margin-top:0!important;width:fit-content}
+.way-chip .icon{width:13px!important;height:13px!important;margin:0!important}
+.way-wa{color:#1b6248!important;border-color:#1b624866;background:#1b624812}
+.way-wa:hover{background:#1b6248;color:#fff!important}
+.way-max{color:#27476e!important;border-color:#27476e66;background:#27476e12}
+.way-max:hover{background:#27476e;color:#fff!important}
+.dates .way-wa,.contacts .way-wa,.museum .way-wa,.houses .way-wa{color:#9ae0be!important;border-color:#9ae0be66;background:#9ae0be14}
+.dates .way-wa:hover,.contacts .way-wa:hover,.museum .way-wa:hover,.houses .way-wa:hover{background:#9ae0be;color:#0e2636!important}
+.dates .way-max,.contacts .way-max,.museum .way-max,.houses .way-max{color:#b8d7ff!important;border-color:#b8d7ff66;background:#b8d7ff14}
+.dates .way-max:hover,.contacts .way-max:hover,.museum .way-max:hover,.houses .way-max:hover{background:#b8d7ff;color:#0e2636!important}
+.way-chip.is-disabled{opacity:.42;pointer-events:none}
+.booking-wa{margin-top:10px!important}
+.draft .way-chip{display:inline-flex!important;margin-top:0!important}
+@media(max-width:760px){
+  .numbers .contact-ways{justify-content:flex-start}
+}

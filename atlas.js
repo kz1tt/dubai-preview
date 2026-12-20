@@ -17,7 +17,9 @@
     window.addEventListener('pagehide',()=>film.pause());
   }
   const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
-  const phone=s=>(s.messenger?'https://max.ru/chat/':'tel:+')+s.tel.replace(/\D/g,'');
+  const digitsOf=tel=>{const d=String(tel||'').replace(/\D/g,'');return d.length===11&&d[0]==='8'?'7'+d.slice(1):d};
+  const phone=s=>'tel:+'+digitsOf(s.tel);
+  const waUrl=(tel,text='')=>'https://wa.me/'+digitsOf(tel)+(text?'?text='+encodeURIComponent(text):'');
   const pages=[
     ['houses','Гостевые дома','two'],['hall','Банкетный зал','hall'],['museum','Автомузей','cars'],
     ['guide','Гид по комплексу','bridge'],['gallery','Фотоальбом','tea'],['contacts','Контакты','gate']
@@ -110,10 +112,24 @@
   },{rootMargin:'350px'});
   watch.observe($('.pines'));
   for(const a of all('[data-contact]')){
-    const item=services[a.dataset.contact];
+    const key=a.dataset.contact,item=services[key];
+    if(!item||!item.tel)continue;
     a.href=phone(item);
-    a.replaceChildren(document.createTextNode(item.messenger?'Написать в MAX':item.tel));
-    a.insertAdjacentHTML('beforeend',icon(item.messenger?'diagonal':'phone'));
+    a.removeAttribute('target');a.removeAttribute('rel');
+    a.replaceChildren(document.createTextNode(item.tel));
+    a.insertAdjacentHTML('beforeend',icon('phone'));
+    // Add compact WhatsApp + MAX chooser next to each phone number (skip footer/menu giant links & hall draft handled separately)
+    if(!a.closest('.reach-us,.navigator,.draft')){
+      let ways=a.nextElementSibling;
+      if(!ways||!ways.classList.contains('contact-ways')){
+        ways=document.createElement('span');
+        ways.className='contact-ways';
+        a.after(ways);
+      }
+      const wa=waUrl(item.tel);
+      const maxLink=item.max?`<a class="way-chip way-max" href="${esc(item.max)}" target="_blank" rel="noopener">MAX ${icon('diagonal')}</a>`:'';
+      ways.innerHTML=`<a class="way-chip way-wa" data-wa="${esc(key)}" href="${wa}" target="_blank" rel="noopener">WhatsApp ${icon('diagonal')}</a>${maxLink}`;
+    }
   }
   if(services.houses.tel!==services.hall.tel)$('.reach-us p').textContent='Гостевые дома';
   for(const a of all('[data-location]'))a.textContent=address;
@@ -242,14 +258,36 @@
   if(page==='hall'){
     const date=$('#event-date'),count=$('#event-guests'),night=$('#overnight'),output=$('#event-copy');
     date.min=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(Date.now());
+    const draft=$('.draft');
+    const hallItem=services.hall;
+    const ways=document.createElement('div');
+    ways.className='contact-ways hall-ways';
+    const waBtn=document.createElement('a');
+    waBtn.className='way-chip way-wa';
+    waBtn.target='_blank';waBtn.rel='noopener';
+    waBtn.innerHTML=`Написать в WhatsApp ${icon('diagonal')}`;
+    ways.append(waBtn);
+    if(hallItem.max){
+      const maxBtn=document.createElement('a');
+      maxBtn.className='way-chip way-max';
+      maxBtn.href=hallItem.max;maxBtn.target='_blank';maxBtn.rel='noopener';
+      maxBtn.innerHTML=`Написать в MAX ${icon('diagonal')}`;
+      ways.append(maxBtn);
+    }
+    const hallPhone=draft.querySelector('[data-contact="hall"]');
+    if(hallPhone)hallPhone.after(ways);
     let type='Банкет';
     function format(){
       const day=date.value?date.value.split('-').reverse().join('.'):'';
       const n=Number(count.value);
       $('#copied').textContent='';
-      $('#copy-event').disabled=!date.validity.valid||!count.validity.valid;
+      const valid=date.validity.valid&&count.validity.valid;
+      $('#copy-event').disabled=!valid;
       output.textContent=!date.validity.valid?'Выберите сегодняшнюю или более позднюю дату.':!count.validity.valid?'Укажите от 1 до 120 гостей.':
         'Здравствуйте! Хотим провести '+type.toLowerCase()+(day?' '+day:'')+' на '+n+' '+(n%10===1&&n%100!==11?'человека':'человек')+'. '+(day?'Свободен ли зал в этот день?':'Какие даты свободны?')+' Подскажите, пожалуйста, варианты меню и стоимость.'+(night.checked?' Ещё хотели бы подобрать домики на ночь.':'');
+      waBtn.href=waUrl(hallItem.tel,valid?output.textContent:'');
+      waBtn.classList.toggle('is-disabled',!valid);
+      if(!valid)waBtn.setAttribute('aria-disabled','true');else waBtn.removeAttribute('aria-disabled');
     }
     all('[data-format]').forEach(btn=>btn.onclick=()=>{
       type=btn.dataset.format;
