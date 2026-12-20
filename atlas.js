@@ -69,42 +69,100 @@
       <span data-location></span><button>Наверх ${icon('arrow')}</button></div>
     <div class="valley-legal"><a href="documents.html">Документы</a><a href="documents.html#offer">Договор-оферта</a><a href="documents.html#privacy">Политика конфиденциальности</a><a href="documents.html#pravila">Правила пребывания</a></div></div>`;
   $('.endmark button').onclick=()=>scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
-  // A layered silhouette, drawn only when the footer comes into view.
+  // Layered pine forest (green spruces with light snow caps; set winterSeason=false in summer).
   function forest(){
-    const canvas=$('.pines canvas'),ctx=canvas.getContext('2d');
+    const canvas=$('.pines canvas');
+    if(!canvas)return;
+    const ctx=canvas.getContext('2d');
     const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(devicePixelRatio,2);
     if(!w||!h||canvas.width===Math.round(w*ratio)&&canvas.height===Math.round(h*ratio))return;
     canvas.width=w*ratio;canvas.height=h*ratio;
     ctx.scale(ratio,ratio);
+    const winterSeason=true;
     let seed=2133;
     const rand=()=>((seed=seed*16807%2147483647)/2147483647);
-    function pine(x,y,size){
-      ctx.beginPath();ctx.moveTo(x,y-size);
-      const points=[];
-      for(let j=1;j<=23;j++){
-        const d=j/24,branch=(.14+rand()*.07)*size*d**.78;
-        const yy=y-size+size*d;
-        ctx.lineTo(x-branch*.37,yy-size*.06);
-        for(let l=0;l<=6;l++)ctx.lineTo(x-branch*(.45+l*.095),yy+branch*(.085*l+rand()*.16));
-        points.push([branch*(.72+rand()*.43),yy]);
-      }
-      for(const [branch,yy] of points.reverse()){
-        for(let l=6;l>=0;l--)ctx.lineTo(x+branch*(.45+l*.095),yy+branch*(.085*l+rand()*.16));
-        ctx.lineTo(x+branch*.37,yy-size*.06);
-      }
-      ctx.fill();
-    }
-    ['#c1d3d4','#95b4b3','#6c8f8a','#e8e4da'].forEach((color,i)=>{
+    function drawTree(cx,groundY,height,halfW,color,snowAlpha){
+      const tiers=Math.max(4,Math.round(height/24));
       ctx.fillStyle=color;
-      const base=h*(.68+i*.105);
-      ctx.fillRect(0,base,w,h);
-      for(let x=-5;x<w+10;){
-        const scale=.58+.34*Math.cos(2*Math.PI*x/w)+.12*Math.sin(10*Math.PI*x/w+i);
-        const size=h*(.23+i*.18)*(.42+rand()*.72)*scale+8;
-        pine(x,base+2,size);
-        x+=Math.max(3,size*(.064+rand()*.105));
+      ctx.beginPath();
+      ctx.moveTo(cx,groundY-height);
+      const leftPts=[],rightPts=[];
+      for(let t=0;t<tiers;t++){
+        const k=(t+1)/tiers;
+        const yBot=groundY-height+height*k*(0.92+rand()*0.06);
+        const wTier=halfW*(0.34+0.68*Math.pow(k,0.88))*(0.9+rand()*0.2);
+        const tuck=wTier*(0.42+rand()*0.1);
+        const yIn=yBot-height*(0.065+0.02*rand());
+        rightPts.push([cx+wTier,yBot,cx+tuck,yIn]);
+        leftPts.push([cx-wTier,yBot,cx-tuck,yIn]);
       }
-    });
+      for(let t=0;t<tiers;t++){
+        const [rx,ry,tx,ty]=rightPts[t];
+        ctx.quadraticCurveTo(cx+(rx-cx)*0.45,ry-height*0.045,rx,ry);
+        if(t<tiers-1)ctx.lineTo(tx,ty);
+      }
+      ctx.lineTo(cx,groundY+4);
+      for(let t=tiers-1;t>=0;t--){
+        const [lx,ly,tx,ty]=leftPts[t];
+        if(t<tiers-1)ctx.lineTo(tx,ty);
+        ctx.lineTo(lx,ly);
+        ctx.quadraticCurveTo(cx-(cx-lx)*0.45,ly-height*0.045,t===0?cx:leftPts[t-1][2],t===0?groundY-height:leftPts[t-1][3]);
+      }
+      ctx.closePath();
+      ctx.fill();
+      if(winterSeason&&snowAlpha>0){
+        ctx.fillStyle='rgba(247,249,248,'+snowAlpha+')';
+        for(let t=0;t<tiers;t++){
+          const k=(t+1)/tiers;
+          const [lx,ly]=leftPts[t],[rx,ry]=rightPts[t];
+          const topY=t===0?groundY-height:leftPts[t-1][3]-height*0.015;
+          const span=rx-lx;
+          if(span<10)continue;
+          ctx.beginPath();
+          ctx.moveTo(cx,topY);
+          ctx.quadraticCurveTo(cx+(rx-cx)*0.4,ry-height*0.055,rx-span*0.08,ry-height*0.018);
+          ctx.quadraticCurveTo(cx,ry-height*0.032-1.5,lx+span*0.14,ly-height*0.014);
+          ctx.quadraticCurveTo(cx-(cx-lx)*0.4,ly-height*0.055,cx,topY);
+          ctx.closePath();
+          ctx.fill();
+          if(t>=1&&k<0.95&&rand()>0.35){
+            ctx.beginPath();
+            ctx.ellipse(cx+(rand()-0.5)*span*0.26,ry-height*0.03,span*0.14,Math.max(1.2,height*0.011),0,0,Math.PI*2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+    const layers=[
+      {color:'#b2c8c1',base:0.74,hMin:0.32,hMax:0.62,step:0.36,snow:0.55},
+      {color:'#6e988a',base:0.84,hMin:0.42,hMax:0.76,step:0.44,snow:0.72},
+      {color:'#3d6b5c',base:0.93,hMin:0.40,hMax:0.72,step:0.52,snow:0.88}
+    ];
+    for(const [li,L] of layers.entries()){
+      const ground=h*L.base;
+      for(let x=-28;x<w+28;){
+        const wave=0.72+0.28*Math.sin(x/Math.max(180,w*0.22)+li*1.7);
+        const treeH=h*(L.hMin+(L.hMax-L.hMin)*rand())*wave;
+        const halfW=treeH*(0.24+rand()*0.07);
+        drawTree(x,ground+rand()*8,treeH,halfW,L.color,L.snow);
+        x+=Math.max(18,halfW*(L.step+rand()*0.65));
+      }
+    }
+    // Soft rolling snowdrift bank blending seamlessly into #e8e4da footer
+    ctx.fillStyle='#e8e4da';
+    ctx.beginPath();
+    ctx.moveTo(0,h);
+    ctx.lineTo(0,h*0.86);
+    const segs=Math.max(4,Math.round(w/220));
+    for(let i=0;i<segs;i++){
+      const x1=(i+0.5)*w/segs,x2=(i+1)*w/segs;
+      const yMid=h*(0.81+Math.sin(i*1.9)*0.035);
+      const yEnd=h*(0.87+Math.cos(i*1.3)*0.025);
+      ctx.quadraticCurveTo(x1,yMid,x2,yEnd);
+    }
+    ctx.lineTo(w,h);
+    ctx.closePath();
+    ctx.fill();
   }
   const watch=new IntersectionObserver(([entry])=>{
     if(!entry.isIntersecting)return;
