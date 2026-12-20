@@ -94,7 +94,7 @@
       }
       ctx.fill();
     }
-    ['#93a9af','#627d8b','#365366','#0d2538'].forEach((color,i)=>{
+    ['#c1d3d4','#95b4b3','#6c8f8a','#e8e4da'].forEach((color,i)=>{
       ctx.fillStyle=color;
       const base=h*(.68+i*.105);
       ctx.fillRect(0,base,w,h);

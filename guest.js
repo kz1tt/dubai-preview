@@ -49,7 +49,7 @@
       }).join('')+'</div><button class="find" data-panel="contacts">'+icon('phone')+'Все контакты</button>';
   }
   function keyFob(h,i,lobby=false){
-    const stamp=h.key==='deer'?'<text class="deer-label" x="40" y="75" text-anchor="middle">Охотн.</text>':'<text x="40" y="'+(h.key==='2'?81:77)+'">'+h.key+'</text>';
+    const stamp=h.key==='deer'?'<text class="deer-label" x="40" y="74" text-anchor="middle">Охотничий</text>':'<text x="40" y="'+(h.key==='2'?81:77)+'">'+h.key+'</text>';
     const seats=h.seatLabel||(h.capacity+' мест');
     return '<button class="room-key" data-'+(lobby?'lobby-':'')+'unit="'+i+'" aria-label="'+h.name+', '+seats+'" aria-pressed="'+(i===cabin)+'">'+
       '<svg class="pendant" viewBox="0 0 80 124" aria-hidden="true">'+
