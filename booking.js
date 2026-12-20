@@ -12,8 +12,10 @@
   const dayInKazan=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(Date.now());
   function inquiry(h,partySize,inline=false){
     const min=dayInKazan(),tel=services.houses;
-    return (inline?'':title(h.name))+(h.rate?'<p class="rate">'+h.rate+'</p>':'')+
-      (h.rate&&window.resortCatalog.priceNote?'<p class="rate-note">'+window.resortCatalog.priceNote+'</p>':'')+
+    const priceBlock=h.customRate
+      ?'<div class="rate-card request-rate"><div class="rate-row rate-custom"><strong>'+h.rate+'</strong></div><p class="rate-note">'+window.resortCatalog.priceNote+'</p></div>'
+      :'<div class="rate-card request-rate"><div class="rate-row"><span>Вс – Чт</span><strong>'+h.weekdayPrice+'</strong></div><div class="rate-row"><span>Пт – Сб</span><strong>'+h.weekendPrice+'</strong></div><p class="rate-note">'+window.resortCatalog.priceNote+'</p></div>';
+    return (inline?'':title(h.name))+priceBlock+
       para(preview?'Выберите даты и число гостей. Скопируйте запрос для сообщения или позвоните администратору.':'Администратор уточнит по телефону, свободен ли дом в эти даты и сколько стоит проживание.')+
       '<form class="inquiry" data-key="'+h.key+'">'+
       '<label>Заезд<input name="start" type="date" min="'+min+'" required></label>'+

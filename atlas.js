@@ -208,6 +208,16 @@
   for(const p of all('[data-service]'))p.innerHTML=services[p.dataset.service].desc;
   for(const p of all('[data-detail]'))p.innerHTML=houses.find(h=>h.key===p.dataset.detail).detail;
   for(const p of all('[data-rate]'))p.innerHTML=houses.find(h=>h.key===p.dataset.rate).rate;
+  for(const el of all('[data-rate-tile]')){
+    const h=houses.find(x=>x.key===el.dataset.rateTile);
+    if(h&&h.customRate)el.innerHTML=h.rate;
+  }
+  for(const el of all('[data-rate-card]')){
+    const h=houses.find(x=>x.key===el.dataset.rateCard);
+    if(h&&h.customRate){
+      el.innerHTML='<div class="rate-row rate-custom"><strong>'+h.rate+'</strong></div><p class="rate-note">'+esc(window.resortCatalog.priceNote)+'</p>';
+    }
+  }
   // Apply live admin photo overrides if present (no-op on static preview).
   if(window.resortPhotoConfig){
     const setBtn=(btn,id,thumb=false)=>{

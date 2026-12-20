@@ -60,9 +60,9 @@ body{overflow-x:clip}
   .prints:hover .print-face{rotate:-2deg}
   .prints:hover .print-back{rotate:3deg}
 }
-/* Illustrated navigation and colophon — warm light winter palette with green snow-dusted pines */
-.valley{position:relative;background:#e8e4da;color:#173742}
-.pines{height:clamp(118px,12vw,240px);overflow:hidden;background:linear-gradient(180deg,#f1f5f4,#d4e4e7)}
+/* Illustrated navigation and colophon — clean light warm palette without pine canvas */
+.valley{position:relative;background:#e8e4da;color:#173742;border-top:1px solid #1737421f}
+.pines{display:none!important}
 .pines canvas{display:block;width:100%;height:100%}
 .valley-body{background:#e8e4da;display:grid;grid-template-columns:1.25fr .8fr 1fr;align-items:start;gap:4vw;padding:clamp(42px,5.2vw,104px) var(--inset) 0;color:#173742}
 .farewell,.reach-us,.footer-col{display:grid;justify-items:start;gap:clamp(10px,1vw,16px)}
@@ -583,8 +583,18 @@ body{overflow-x:clip}
 /* Hunting house keychain text label & single-line seat captions under keys */
 .pendant text.deer-label,.crest text.deer-label{font:600 9.2px Onest,Arial,sans-serif;letter-spacing:-.025em;text-anchor:middle}
 .room-key span{white-space:nowrap;font-size:clamp(10px,2.75cqw,15px)}
-/* Price & holiday disclaimer */
-.rate-note{font-size:clamp(13px,1vw,15px)!important;line-height:1.45;color:#bdceda;margin:6px 0 0!important;max-width:44ch}
-.catalog-rate-note{margin-top:28px!important;font-size:15px!important}
-.house-tile .rate{display:block;font-size:clamp(14px,1.05vw,18px);color:#f3d69b;margin-top:6px;line-height:1.35}
-.room-intro .rate{display:block;font-size:clamp(17px,1.35vw,24px);font-weight:500;color:#f3d69b;margin-top:16px}
+/* Clean seat stats and structured price card */
+.seat-stats{display:flex!important;flex-wrap:wrap;gap:12px 14px;margin:6px 0 4px}
+.seat-stat{display:inline-flex;align-items:baseline;gap:10px;padding:9px 16px;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff20;font-size:clamp(14px,1.02vw,17px);color:#c6d5e0;line-height:1.2}
+.seat-stat strong{font:600 clamp(17px,1.3vw,22px)/1 Onest,sans-serif;color:var(--paper);font-variant-numeric:tabular-nums}
+.rate-card{margin:18px 0 6px;padding:14px 18px;border-radius:12px;background:#ffffff09;border:1px solid #f3d69b38;width:min(100%,420px)}
+.rate-card.request-rate{width:100%;margin:6px 0 18px}
+.rate-row{display:flex;align-items:baseline;justify-content:space-between;gap:18px;padding:7px 0;font-size:clamp(15px,1.08vw,18px);color:#c9d8e2;border-bottom:1px solid #ffffff16}
+.rate-row:last-of-type{border-bottom:0;padding-bottom:10px}
+.rate-row strong{font-weight:600;color:#f3d69b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rate-row.rate-custom{justify-content:flex-start}
+.rate-row.rate-custom strong{white-space:normal}
+.rate-note{font-size:12.5px!important;line-height:1.45;color:#9eb3c2;margin:8px 0 0!important;padding-top:10px;border-top:1px dashed #ffffff1f;max-width:none}
+.catalog-rate-note{margin-top:26px!important;padding-top:0;border-top:0;font-size:14px!important;color:#bdceda}
+.house-tile .tile-rate{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:clamp(14px,1vw,16px);color:#c9d8e2;font-variant-numeric:tabular-nums}
+.house-tile .tile-rate b{color:#f3d69b;font-weight:600;margin-left:4px}
