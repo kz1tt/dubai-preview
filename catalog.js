@@ -42,7 +42,7 @@
     'winterCabin','winterHouses','winterHuntingSide','winterNine','winterThreeYard'
   ]);
   // Public contact links from the resort website. Confirm routing with the operators before launch.
-  const booking='+7 937 528-08-36', office='+7 960 048-54-66';
+  const booking='+7 960 048-54-66', office='+7 960 048-54-66';
   const services={
     houses:{name:'Гостевые дома',tel:booking,desc:'Уточните свободные даты, время заезда и стоимость проживания.'},
     hall:{name:'Банкетный зал',tel:booking,photos:['hall'],desc:'Свадьба, юбилей или семейный ужин в зале с панорамными окнами. Меню и рассадку можно обсудить с администратором.'},
