@@ -80,8 +80,8 @@
   function description(h){
     return '<div class="room-name"><h3 class="'+(h.key==='deer'?'long':'')+'">'+h.name+'</h3>'+
       '<p class="capacity">до '+h.capacity+' гостей</p></div>'+
-      '<p class="room-spec">'+h.beds+' основных '+(h.beds===4?'места':'мест')+' и '+h.extra+' дополнительных</p>'+
-      '<p class="room-detail">'+h.detail+'</p>'+(h.rate?'<p class="rate">'+h.rate+'</p>':'')+amenities(h);
+      '<p class="room-spec">'+(h.seatNote||(h.beds+' основных '+(h.beds===4?'места':'мест')+' и '+h.extra+' дополнительных'))+'</p>'+
+      '<p class="room-detail">'+h.detail+'</p>'+(h.rate?'<p class="rate">'+h.rate+'</p>':'')+(window.resortCatalog.priceNote?'<p class="rate-note">'+window.resortCatalog.priceNote+'</p>':'')+amenities(h);
   }
   function houseBook(){
     const h=houses[cabin];

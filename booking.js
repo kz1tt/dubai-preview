@@ -13,6 +13,7 @@
   function inquiry(h,partySize,inline=false){
     const min=dayInKazan(),tel=services.houses;
     return (inline?'':title(h.name))+(h.rate?'<p class="rate">'+h.rate+'</p>':'')+
+      (h.rate&&window.resortCatalog.priceNote?'<p class="rate-note">'+window.resortCatalog.priceNote+'</p>':'')+
       para(preview?'Выберите даты и число гостей. Скопируйте запрос для сообщения или позвоните администратору.':'Администратор уточнит по телефону, свободен ли дом в эти даты и сколько стоит проживание.')+
       '<form class="inquiry" data-key="'+h.key+'">'+
       '<label>Заезд<input name="start" type="date" min="'+min+'" required></label>'+

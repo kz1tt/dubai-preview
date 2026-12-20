@@ -572,3 +572,8 @@ body{overflow-x:clip}
 /* Hunting house keychain text label & single-line seat captions under keys */
 .pendant text.deer-label,.crest text.deer-label{font:600 9.2px Onest,Arial,sans-serif;letter-spacing:-.025em;text-anchor:middle}
 .room-key span{white-space:nowrap;font-size:clamp(10px,2.75cqw,15px)}
+/* Price & holiday disclaimer */
+.rate-note{font-size:clamp(13px,1vw,15px)!important;line-height:1.45;color:#bdceda;margin:6px 0 0!important;max-width:44ch}
+.catalog-rate-note{margin-top:28px!important;font-size:15px!important}
+.house-tile .rate{display:block;font-size:clamp(14px,1.05vw,18px);color:#f3d69b;margin-top:6px;line-height:1.35}
+.room-intro .rate{display:block;font-size:clamp(17px,1.35vw,24px);font-weight:500;color:#f3d69b;margin-top:16px}
