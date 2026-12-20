@@ -57,19 +57,52 @@
     a.addEventListener('pointerenter',preview);
     a.addEventListener('focus',preview);
   }
+  const waFooter=waUrl(services.houses.tel);
   $('.valley').innerHTML=`
     <div class="pines"><canvas aria-hidden="true"></canvas></div>
     <div class="valley-body">
-    <div class="farewell"><a href="guide.html">Гид по комплексу ${icon('diagonal')}</a>
+    <div class="farewell">
+      <a href="houses.html">Гостевые дома ${icon('diagonal')}</a>
+      <a href="guide.html">Гид по комплексу ${icon('diagonal')}</a>
       <a href="gallery.html">Фотоальбом ${icon('diagonal')}</a>
-      <a href="contacts.html#route">Как добраться ${icon('diagonal')}</a></div>
-    <div class="reach-us"><p>Дома и банкеты</p><a data-contact="houses"></a>
-      <a class="under" href="contacts.html">Все контакты ${icon('diagonal')}</a></div>
-    <div class="endmark"><a href="./"><img class="brand" src="assets/dubai.svg" alt="Дубай"></a>
-      <span data-location></span><button>Наверх ${icon('arrow')}</button></div>
-    <div class="valley-legal"><a href="documents.html">Документы</a><a href="documents.html#offer">Договор-оферта</a><a href="documents.html#privacy">Политика конфиденциальности</a><a href="documents.html#pravila">Правила пребывания</a></div></div>`;
+      <a href="contacts.html#route">Как добраться ${icon('diagonal')}</a>
+    </div>
+    <div class="footer-col">
+      <h3>На территории</h3>
+      <a href="hall.html">Банкетный зал</a>
+      <a href="museum.html">Автомузей</a>
+      <a href="guide.html#park">Парк Чингисхан</a>
+      <a href="guide.html#sport">Спорткомплекс</a>
+      <a href="guide.html#pool">Открытый бассейн</a>
+      <a href="guide.html#farm">Ферма гномов</a>
+    </div>
+    <div class="reach-us">
+      <p>Бронирование домов и зала</p>
+      <a data-contact="houses"></a>
+      <div class="footer-meta">
+        <a class="way-chip way-wa" href="${waFooter}" target="_blank" rel="noopener">Написать в WhatsApp ${icon('diagonal')}</a>
+        ${services.houses.max?`<a class="way-chip way-max" href="${esc(services.houses.max)}" target="_blank" rel="noopener">MAX ${icon('diagonal')}</a>`:''}
+      </div>
+      <span class="footer-hours">Заезд после 14:00 · выезд до 12:00<br>Праздничные тарифы уточняйте у администратора</span>
+      <a class="under" href="contacts.html">Все контакты и номера служб ${icon('diagonal')}</a>
+    </div>
+    <div class="endmark">
+      <a href="./"><img class="brand" src="assets/dubai.svg" alt="Дубай"></a>
+      <div class="endmark-info">
+        <strong>Загородный комплекс «Дубай» под Казанью</strong>
+        <span data-location></span>
+      </div>
+      <button>Наверх ${icon('arrow')}</button>
+    </div>
+    <div class="valley-legal">
+      <span>© ${new Date().getFullYear()} Комплекс «Дубай»</span>
+      <a href="documents.html">Документы</a>
+      <a href="documents.html#offer">Договор-оферта</a>
+      <a href="documents.html#privacy">Политика конфиденциальности</a>
+      <a href="documents.html#pravila">Правила пребывания</a>
+    </div></div>`;
   $('.endmark button').onclick=()=>scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
-  // Layered pine forest (green spruces with light snow caps; set winterSeason=false in summer).
+  // Layered green spruce forest with crisp frost/snow rim on needles (set winterSeason=false in summer).
   function forest(){
     const canvas=$('.pines canvas');
     if(!canvas)return;
@@ -81,88 +114,65 @@
     const winterSeason=true;
     let seed=2133;
     const rand=()=>((seed=seed*16807%2147483647)/2147483647);
-    function drawTree(cx,groundY,height,halfW,color,snowAlpha){
-      const tiers=Math.max(4,Math.round(height/24));
-      ctx.fillStyle=color;
+    function sprucePoints(cx,baseY,size,sVal){
+      let s=sVal;
+      const rr=()=>((s=s*16807%2147483647)/2147483647);
+      const pts=[[cx,baseY-size]],right=[],steps=22;
+      for(let j=1;j<=steps;j++){
+        const d=j/(steps+1),br=(0.14+rr()*0.065)*size*Math.pow(d,0.78),yy=baseY-size+size*d;
+        pts.push([cx-br*0.36,yy-size*0.055]);
+        for(let l=0;l<6;l++)pts.push([cx-br*(0.45+l*0.10),yy+br*(0.085*l+rr()*0.15)]);
+        right.push([br*(0.76+rr()*0.38),yy]);
+      }
+      for(const [br,yy] of right.reverse()){
+        for(let l=5;l>=0;l--)pts.push([cx+br*(0.45+l*0.10),yy+br*(0.085*l+rr()*0.15)]);
+        pts.push([cx+br*0.36,yy-size*0.055]);
+      }
+      return pts;
+    }
+    function trace(pts,dx=0,dy=0){
       ctx.beginPath();
-      ctx.moveTo(cx,groundY-height);
-      const leftPts=[],rightPts=[];
-      for(let t=0;t<tiers;t++){
-        const k=(t+1)/tiers;
-        const yBot=groundY-height+height*k*(0.92+rand()*0.06);
-        const wTier=halfW*(0.34+0.68*Math.pow(k,0.88))*(0.9+rand()*0.2);
-        const tuck=wTier*(0.42+rand()*0.1);
-        const yIn=yBot-height*(0.065+0.02*rand());
-        rightPts.push([cx+wTier,yBot,cx+tuck,yIn]);
-        leftPts.push([cx-wTier,yBot,cx-tuck,yIn]);
-      }
-      for(let t=0;t<tiers;t++){
-        const [rx,ry,tx,ty]=rightPts[t];
-        ctx.quadraticCurveTo(cx+(rx-cx)*0.45,ry-height*0.045,rx,ry);
-        if(t<tiers-1)ctx.lineTo(tx,ty);
-      }
-      ctx.lineTo(cx,groundY+4);
-      for(let t=tiers-1;t>=0;t--){
-        const [lx,ly,tx,ty]=leftPts[t];
-        if(t<tiers-1)ctx.lineTo(tx,ty);
-        ctx.lineTo(lx,ly);
-        ctx.quadraticCurveTo(cx-(cx-lx)*0.45,ly-height*0.045,t===0?cx:leftPts[t-1][2],t===0?groundY-height:leftPts[t-1][3]);
-      }
+      ctx.moveTo(pts[0][0]+dx,pts[0][1]+dy);
+      for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0]+dx,pts[i][1]+dy);
       ctx.closePath();
-      ctx.fill();
-      if(winterSeason&&snowAlpha>0){
-        ctx.fillStyle='rgba(247,249,248,'+snowAlpha+')';
-        for(let t=0;t<tiers;t++){
-          const k=(t+1)/tiers;
-          const [lx,ly]=leftPts[t],[rx,ry]=rightPts[t];
-          const topY=t===0?groundY-height:leftPts[t-1][3]-height*0.015;
-          const span=rx-lx;
-          if(span<10)continue;
-          ctx.beginPath();
-          ctx.moveTo(cx,topY);
-          ctx.quadraticCurveTo(cx+(rx-cx)*0.4,ry-height*0.055,rx-span*0.08,ry-height*0.018);
-          ctx.quadraticCurveTo(cx,ry-height*0.032-1.5,lx+span*0.14,ly-height*0.014);
-          ctx.quadraticCurveTo(cx-(cx-lx)*0.4,ly-height*0.055,cx,topY);
-          ctx.closePath();
-          ctx.fill();
-          if(t>=1&&k<0.95&&rand()>0.35){
-            ctx.beginPath();
-            ctx.ellipse(cx+(rand()-0.5)*span*0.26,ry-height*0.03,span*0.14,Math.max(1.2,height*0.011),0,0,Math.PI*2);
-            ctx.fill();
-          }
+    }
+    function drawLayer(color,baseK,sizeK,stepK,snowAlpha){
+      const base=h*baseK;
+      ctx.fillStyle=color;
+      ctx.fillRect(0,base,w,h);
+      for(let x=-10;x<w+18;){
+        const scale=0.62+0.32*Math.cos(2*Math.PI*x/w)+0.12*Math.sin(10*Math.PI*x/w+baseK*10);
+        const size=h*sizeK*(0.48+rand()*0.68)*scale+10;
+        const pts=sprucePoints(x,base+3,size,Math.floor(rand()*999999)+1);
+        if(winterSeason&&snowAlpha>0){
+          ctx.fillStyle='rgba(250,252,252,'+snowAlpha+')';
+          trace(pts,0.6,-2.2);ctx.fill();
+          ctx.fillStyle='rgba(246,250,250,'+(snowAlpha*0.65).toFixed(2)+')';
+          trace(pts,-0.8,-1.4);ctx.fill();
         }
+        ctx.fillStyle=color;
+        trace(pts);ctx.fill();
+        x+=Math.max(6,size*(stepK+rand()*0.10));
       }
     }
-    const layers=[
-      {color:'#b2c8c1',base:0.74,hMin:0.32,hMax:0.62,step:0.36,snow:0.55},
-      {color:'#6e988a',base:0.84,hMin:0.42,hMax:0.76,step:0.44,snow:0.72},
-      {color:'#3d6b5c',base:0.93,hMin:0.40,hMax:0.72,step:0.52,snow:0.88}
-    ];
-    for(const [li,L] of layers.entries()){
-      const ground=h*L.base;
-      for(let x=-28;x<w+28;){
-        const wave=0.72+0.28*Math.sin(x/Math.max(180,w*0.22)+li*1.7);
-        const treeH=h*(L.hMin+(L.hMax-L.hMin)*rand())*wave;
-        const halfW=treeH*(0.24+rand()*0.07);
-        drawTree(x,ground+rand()*8,treeH,halfW,L.color,L.snow);
-        x+=Math.max(18,halfW*(L.step+rand()*0.65));
-      }
-    }
-    // Soft rolling snowdrift bank blending seamlessly into #e8e4da footer
+    drawLayer('#92aea8',0.70,0.36,0.085,0.60);
+    drawLayer('#527e70',0.79,0.44,0.095,0.78);
+    drawLayer('#265244',0.88,0.48,0.105,0.92);
+    // Soft snowdrift ribbon blending seamlessly into footer #e8e4da
     ctx.fillStyle='#e8e4da';
-    ctx.beginPath();
-    ctx.moveTo(0,h);
-    ctx.lineTo(0,h*0.86);
-    const segs=Math.max(4,Math.round(w/220));
-    for(let i=0;i<segs;i++){
-      const x1=(i+0.5)*w/segs,x2=(i+1)*w/segs;
-      const yMid=h*(0.81+Math.sin(i*1.9)*0.035);
-      const yEnd=h*(0.87+Math.cos(i*1.3)*0.025);
-      ctx.quadraticCurveTo(x1,yMid,x2,yEnd);
+    ctx.beginPath();ctx.moveTo(0,h);
+    for(let x=0;x<=w+25;x+=25){
+      ctx.lineTo(x,h*0.915+Math.sin(x/145)*4+Math.cos(x/72)*1.5);
     }
-    ctx.lineTo(w,h);
-    ctx.closePath();
-    ctx.fill();
+    ctx.lineTo(w,h);ctx.closePath();ctx.fill();
+    if(winterSeason){
+      const count=Math.min(80,Math.round(w/18));
+      for(let i=0;i<count;i++){
+        const sx=rand()*w,sy=rand()*h*0.86,sr=0.7+rand()*1.3;
+        ctx.fillStyle='rgba(255,255,255,'+(0.45+rand()*0.4).toFixed(2)+')';
+        ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fill();
+      }
+    }
   }
   const watch=new IntersectionObserver(([entry])=>{
     if(!entry.isIntersecting)return;
