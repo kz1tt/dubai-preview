@@ -239,15 +239,96 @@
   const {esc}=window.resortCatalog;
   const settings=window.resortSettings||{};
   const inquiry=h=>window.resortInquiry(h,partySize);
+  function miniResortMap(activeKey){
+    const points=[
+      [24,250,'М-7','highway',''],[117,64,'Въезд 2','arrival',''],[117,455,'Въезд 1','arrival',''],
+      [244,31,'Музей','tag',''],[156,126,'Ресторан','plain',''],[267,99,'Парковка','plain',''],
+      [446,126,'Озеро','plain',''],[151,211,'Бассейн','tag',''],
+      [86,293,'1','plot','1'],[151,293,'2','plot','2'],[217,293,'3','plot','3'],
+      [350,251,'4','plot','4'],[350,133,'9','plot','9'],
+      [146,376,'Мечеть','plain',''],[121,414,'АЗС','plain',''],[337,401,'Спорт','tag',''],
+      [483,401,'Ферма','tag',''],[705,280,'Парк','tag','']
+    ];
+    const groves=[[350,29],[548,52],[611,60],[690,76],[768,38],[804,111],
+      [620,201],[675,185],[732,204],[782,174],[791,294],[643,324],[733,358],[777,414],[673,430],[602,451],
+      [518,244],[458,281],[403,228],[299,250],[390,446],[552,375],[73,142],[75,229]];
+    const woods=groves.flatMap(([x,y],i)=>[[x-10,y+3,.72],[x+10,y-2,1],[x+24,y+9,.55]].slice(i%3===0?1:0)
+      .map(([cx,cy,s])=>'<use href="#gm-fir" transform="translate('+cx+' '+cy+') scale('+s+')"/>')).join('');
+    const labels=points.map(([x,y,txt,kind,hk])=>{
+      const isHere=hk&&hk===activeKey;
+      const cls='gm-'+kind+(isHere?' is-here':'');
+      return (isHere?'<em class="gm-here-pill" style="left:'+(x/8.4).toFixed(2)+'%;top:'+(y/5-8.5).toFixed(2)+'%">Вы здесь</em>':'')+
+        '<span class="'+cls+'" style="left:'+(x/8.4).toFixed(2)+'%;top:'+(y/5).toFixed(2)+'%">'+txt+'</span>';
+    }).join('');
+    return '<div class="guest-map-card">'+
+      '<div class="guest-map-head"><h3>Схема комплекса</h3><a href="guide.html#plan">Открыть крупно ↗</a></div>'+
+      '<div class="guest-mini-map">'+
+        '<svg viewBox="0 0 840 500" aria-hidden="true" fill="none">'+
+          '<defs><g id="gm-fir"><path d="M0 10v9" stroke="#6b7966" stroke-width="2.5"/><path d="M0-19 -9-1H-5L-13 13H13L5-1H9Z" fill="#739b88"/><path d="M0-19V13H13L5-1H9Z" fill="#4a786a"/></g>'+
+          '<path id="gm-roads" d="M46 64H455Q532 64 532 138Q532 187 465 187H225M46 455H233Q265 455 265 425V119M94 335H517Q563 335 563 286V197Q563 169 531 155"/></defs>'+
+          '<rect width="840" height="500" fill="#ecf0e7"/>'+
+          '<path fill="#d2e2d4" d="M570 0Q596 86 655 113C596 126 573 209 594 281S548 388 622 454Q656 485 723 465Q792 444 840 476V0Z"/>'+
+          '<path fill="#d8e6d9" d="M48 0V44Q169 66 172 0ZM285 207Q420 220 450 203T546 212V284Q535 331 473 307C391 272 326 358 285 290Z"/>'+
+          '<path fill="#abd4dc" stroke="#fff" stroke-width="4" d="M385 129C385 89 425 79 455 90S515 102 504 140 447 161 427 166 383 159 385 129Z"/>'+
+          '<circle cx="151" cy="211" r="55" fill="#b6dce4" stroke="#fff" stroke-width="5"/>'+
+          '<path d="M24 0V500" stroke="#bcbcb1" stroke-width="42"/>'+
+          '<path d="M24 0V500" stroke="#fcfaf4" stroke-dasharray="10 9" stroke-width="2"/>'+
+          '<g stroke-linejoin="round" stroke-linecap="round">'+
+            '<use href="#gm-roads" stroke="#d1d8ce" stroke-width="23"/>'+
+            '<use href="#gm-roads" stroke="#fffef8" stroke-width="20"/>'+
+            '<rect x="252" y="198" width="26" height="118" rx="3" fill="#4f86ae" stroke="#245376" stroke-width="2"/>'+
+            '<path d="M255 206h20M255 215h20M255 224h20M255 233h20M255 242h20M255 251h20M255 260h20M255 269h20M255 278h20M255 287h20M255 296h20M255 305h20" stroke="#d8ecf8" stroke-width="2" stroke-linecap="butt"/>'+
+            '<path d="M250 198v118M280 198v118" stroke="#1d496b" stroke-width="3.2" stroke-linecap="round"/>'+
+            '<rect x="252" y="128" width="26" height="48" rx="3" fill="#4f86ae" stroke="#245376" stroke-width="2"/>'+
+            '<path d="M255 135h20M255 144h20M255 153h20M255 162h20M255 170h20" stroke="#d8ecf8" stroke-width="2" stroke-linecap="butt"/>'+
+            '<path d="M250 128v48M280 128v48" stroke="#1d496b" stroke-width="3.2" stroke-linecap="round"/>'+
+            '<path d="M49 64h23l-7-6m7 6-7 6M49 455h23l-7-6m7 6-7 6" stroke="#965937" stroke-width="3"/>'+
+          '</g>'+woods+
+        '</svg>'+labels+
+      '</div>'+
+      '<div class="guest-map-legend"><span><i class="bridge-key"></i>Синие мосты</span>'+(activeKey==='deer'?'<span>Охотничий дом — уточняйте у администратора</span>':'<span>Золотая метка — ваш дом</span>')+'</div>'+
+    '</div>';
+  }
   function houseGuide(h){
-    const records=[['Заезд',esc(settings.arrival)],['Выезд',esc(settings.departure)],
-      ['Для гостей',h.note],['Правила проживания',esc(settings.rules)]].filter(([,v])=>v);
-    return '<div class="welcome-house">'+image(h.photos[0],h.name)+'</div><p class="penned">Добро пожаловать</p>'+
-      title(h.name)+para(h.detail)+amenities(h)+records.map(([label,txt])=>'<h3>'+label+'</h3><p class="guide-note">'+txt+'</p>').join('')+
-      '<div class="guest-links"><button class="find" data-panel="route">'+icon('pin')+'Как добраться</button>'+
-      '<button class="find" data-panel="guide">'+icon('map')+'Гид по комплексу</button>'+
-      '<button class="find" data-panel="contacts">'+icon('phone')+'Телефоны служб</button>'+
-      '<a class="pill filled" href="'+linkTo(services.houses)+'">'+icon('phone')+'Позвонить администратору</a></div>';
+    const arrival=esc(settings.arrival||'После 14:00');
+    const departure=esc(settings.departure||'До 12:00');
+    const extraRecords=[['Для гостей',h.note],['Правила проживания',esc(settings.rules)]].filter(([,v])=>v);
+    const tbl=String(h.tableCount||'').replace(/^до\s+/i,'');
+    const waText='Здравствуйте! Мы гости «'+h.name+'», у нас вопрос:';
+    const waHref=waTo(services.houses)+'?text='+encodeURIComponent(waText);
+    const telHref='tel:+'+digitsOf(services.houses);
+    const maxHref=services.houses.max||'';
+    return '<div class="guest-hero">'+image(h.photos[0],h.name)+
+      '<div class="guest-hero-copy"><span class="guest-kicker">Гостевой гид · до '+h.capacity+' гостей</span>'+
+      '<p class="penned">Добро пожаловать</p>'+title(h.name)+'</div></div>'+
+      '<div class="guest-body">'+
+        '<div class="guest-times">'+
+          '<div class="guest-time"><span>Заезд</span><strong>'+arrival+'</strong></div>'+
+          '<div class="guest-time"><span>Выезд</span><strong>'+departure+'</strong></div>'+
+        '</div>'+
+        (h.sleepCount?'<div class="seat-stats guest-seats">'+
+          '<div class="seat-stat"><span>Спальных мест</span><strong>'+h.sleepCount+'</strong></div>'+
+          '<div class="seat-stat"><span>За столом до</span><strong>'+tbl+'</strong></div>'+
+        '</div>':'')+
+        '<p class="desc guest-lead">'+h.detail+'</p>'+
+        miniResortMap(h.key)+
+        '<div class="guest-section">'+amenities(h)+'</div>'+
+        extraRecords.map(([label,txt])=>'<div class="guest-note-card"><h3>'+label+'</h3><p class="guide-note">'+txt+'</p></div>').join('')+
+        '<div class="guest-nav-grid">'+
+          '<button class="guest-nav-tile" data-panel="route">'+icon('pin')+'<span>Как добраться</span></button>'+
+          '<button class="guest-nav-tile" data-panel="guide">'+icon('map')+'<span>Гид по комплексу</span></button>'+
+          '<button class="guest-nav-tile" data-panel="contacts">'+icon('phone')+'<span>Телефоны служб</span></button>'+
+          '<a class="guest-nav-tile" href="documents.html#pravila">'+icon('diagonal')+'<span>Правила пребывания</span></a>'+
+        '</div>'+
+        '<div class="guest-contact-box">'+
+          '<h3>Связь с администратором</h3>'+
+          '<a class="pill guest-wa-btn" href="'+waHref+'" target="_blank" rel="noopener noreferrer">Написать в WhatsApp администратору '+icon('diagonal')+'</a>'+
+          '<div class="guest-contact-row">'+
+            '<a class="pill guest-call-btn" href="'+telHref+'">'+icon('phone')+'Позвонить</a>'+
+            (maxHref?'<a class="pill guest-max-btn" href="'+esc(maxHref)+'" target="_blank" rel="noopener noreferrer">MAX '+icon('diagonal')+'</a>':'')+
+          '</div>'+
+        '</div>'+
+      '</div>';
   }
   function render(key){
     if(key==='menu')return itinerary();
