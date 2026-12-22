@@ -4,6 +4,37 @@
   const {houses,services,media,address,photos,albumCats,asset,esc}=window.resortCatalog;
   const page=document.body.dataset.page;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+  const qSeason=new URLSearchParams(location.search).get('season');
+  const activeSeason=(qSeason==='summer'||qSeason==='winter')?qSeason:(window.resortSeason==='summer'?'summer':'winter');
+  const winterSeason=activeSeason!=='summer';
+  document.body.dataset.season=activeSeason;
+  if(!winterSeason){
+    const heroImg=$('#winter');
+    if(heroImg)heroImg.src='assets/summer.webp';
+    const summerCovers={'2':'two','3':'threeYard','4':'four','9':'nineAutumn','deer':'huntingSide'};
+    if(page==='home'){
+      const door=$('#see-interior .door');
+      if(door&&door.src.includes('twoSun'))door.src='assets/two.webp';
+    }else if(page==='houses'){
+      for(const el of all('.house-tile[data-cabin]')){
+        const sId=summerCovers[el.dataset.cabin];
+        const img=el.querySelector('.tile-image img');
+        if(sId&&img&&/(twoSun|winterThreeYard|fourWinter|winterNine|winterHuntingSide)\.webp/.test(img.getAttribute('src')||'')){
+          img.src='assets/'+sId+'.webp';
+        }
+      }
+    }else if(page.startsWith('house-')){
+      const hk=page.slice(6),sId=summerCovers[hk];
+      const lead=$('.room-lead');
+      if(lead&&hk==='2')lead.classList.remove('full-portrait');
+      const coverBtn=$('.room-cover .photo');
+      const coverImg=coverBtn?.querySelector('img');
+      if(sId&&coverImg&&/(twoSun|winterThreeYard|fourWinter|winterNine|winterHuntingSide)\.webp/.test(coverImg.getAttribute('src')||'')){
+        coverImg.src='assets/'+sId+'.webp';
+        coverBtn.dataset.image=sId;
+      }
+    }
+  }
   for(const button of all('.watch-tour')){
     const tour=document.getElementById(button.getAttribute('aria-controls'));
     const film=tour.querySelector('video');
@@ -28,7 +59,7 @@
   const menu=document.createElement('dialog');
   menu.className='navigator';
   menu.setAttribute('aria-label','Разделы сайта');
-  menu.innerHTML=`<div class="nav-land"><img src="assets/winter.webp" alt=""></div>
+  menu.innerHTML=`<div class="nav-land"><img src="assets/${winterSeason?'winter':'summer'}.webp" alt=""></div>
   <div class="nav-inner"><div class="nav-top"><a href="./" aria-label="На главную"><img class="brand" src="assets/dubai.svg" alt="Дубай"></a><button aria-label="Закрыть меню" class="circle" autofocus>${icon('close')}</button></div>
   <nav>${links.slice(0,3).join('')}</nav><div>${links.slice(3).join('')}<a href="contacts.html#route">Как добраться</a></div>
   <a class="call-direct" data-contact="houses"></a></div>`;
@@ -102,8 +133,7 @@
       <a href="documents.html#pravila">Правила пребывания</a>
     </div></div>`;
   $('.endmark button').onclick=()=>scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
-  // Clean minimalist green spruce forest on rolling winter hills (set winterSeason=false in summer).
-  const winterSeason=true;
+  // Clean minimalist green spruce forest on rolling hills (follows active Winter/Summer season).
   function forest(){
     const canvas=$('.pines canvas');
     if(!canvas)return;
