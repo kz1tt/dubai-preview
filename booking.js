@@ -198,10 +198,10 @@
         const canCheckout=choosingEnd&&limitEnd===str;
         const blocked=past||(choosingEnd?(limitEnd&&str>limitEnd)||(isBooked&&!canCheckout):isBooked);
         const label=asDate(val,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(isBooked?(canCheckout?' — выезд до 12:00 возможен':' — занято'):'');
-        const position=!d?'style="grid-column:'+(skip+1)+'"':'';
+        const position=!d?' style="grid-column:'+(skip+1)+'"':'';
         const cls=(isBooked?' is-booked':'')+(canCheckout?' can-checkout':'');
         const titleAttr=isBooked?(canCheckout?' title="Можно выехать до 12:00"':' title="Занято"'):'';
-        html+='<button'+position+' class="'+cls.trim()+'" data-day="'+str+'" aria-label="'+label+'"'+titleAttr+' '+(str===today?'aria-current="date"':'')+(blocked?' disabled':'')+'><span>'+(d+1)+'</span></button>';
+        html+='<button'+position+(cls?' class="'+cls.trim()+'"':'')+' data-day="'+str+'" aria-label="'+label+'"'+titleAttr+' '+(str===today?'aria-current="date"':'')+(blocked?' disabled':'')+'><span>'+(d+1)+'</span></button>';
       }
       grid.innerHTML=html;
       paint();
