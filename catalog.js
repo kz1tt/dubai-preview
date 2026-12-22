@@ -153,7 +153,11 @@
     return 'assets/'+id+'.webp';
   };
   const address=fields.address||'Республика Татарстан, Высокогорский район, трасса М‑7';
-  window.resortCatalog={media,photos,albumCats,services,houses,esc,address,priceNote,asset,defaults,
+  const hiddenList=Array.isArray(window.resortHiddenHouses)?window.resortHiddenHouses:[];
+  const hiddenSet=new Set(hiddenList);
+  const allHouses=[...houses];
+  const visibleHouses=allHouses.filter(h=>!hiddenSet.has(h.key));
+  window.resortCatalog={media,photos,albumCats,services,houses:visibleHouses.length?visibleHouses:allHouses,allHouses,hiddenHouses:hiddenList,esc,address,priceNote,asset,defaults,
     primary:['houses','hall','museum'],
     guide:['park','sport','pool','farm']
   };

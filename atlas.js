@@ -1,7 +1,8 @@
 (() => {
   'use strict';
   const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
-  const {houses,services,media,address,photos,albumCats,asset,esc}=window.resortCatalog;
+  const {houses,allHouses=houses,hiddenHouses=[],services,media,address,photos,albumCats,asset,esc}=window.resortCatalog;
+  const hiddenSet=new Set(hiddenHouses);
   const page=document.body.dataset.page;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)');
   const qSeason=new URLSearchParams(location.search).get('season');
@@ -406,14 +407,14 @@
     for(const el of all('[data-site-doc]'))el.textContent=location.origin+'/documents.html#'+el.dataset.siteDoc;
   }
   for(const p of all('[data-service]'))p.innerHTML=services[p.dataset.service].desc;
-  for(const p of all('[data-detail]'))p.innerHTML=houses.find(h=>h.key===p.dataset.detail).detail;
-  for(const p of all('[data-rate]'))p.innerHTML=houses.find(h=>h.key===p.dataset.rate).rate;
+  for(const p of all('[data-detail]')){const hh=allHouses.find(h=>h.key===p.dataset.detail);if(hh)p.innerHTML=hh.detail}
+  for(const p of all('[data-rate]')){const hh=allHouses.find(h=>h.key===p.dataset.rate);if(hh)p.innerHTML=hh.rate}
   for(const el of all('[data-rate-tile]')){
-    const h=houses.find(x=>x.key===el.dataset.rateTile);
+    const h=allHouses.find(x=>x.key===el.dataset.rateTile);
     if(h&&h.customRate)el.innerHTML=h.rate;
   }
   for(const el of all('[data-rate-card]')){
-    const h=houses.find(x=>x.key===el.dataset.rateCard);
+    const h=allHouses.find(x=>x.key===el.dataset.rateCard);
     if(h&&h.customRate){
       el.innerHTML='<div class="rate-row rate-custom"><strong>'+h.rate+'</strong></div><p class="rate-note">'+esc(window.resortCatalog.priceNote)+'</p>';
     }
@@ -499,10 +500,52 @@
   }
   const params=new URLSearchParams(location.search);
   const guests=Math.min(14,Math.max(1,parseInt(params.get('guests'),10)||2));
-  if($('#request')){
-    const request=$('#request'),h=houses.find(h=>h.key===request.dataset.h);
-    request.innerHTML=window.resortInquiry(h,guests,true);
-    window.stayCalendar();
+  if(page.startsWith('house-')){
+    const hk=page.slice(6);
+    if(hiddenSet.has(hk)){
+      const intro=$('.room-intro');
+      if(intro){
+        intro.querySelectorAll('.rate-card,.seat-stats,.action').forEach(el=>el.hidden=true);
+        const note=document.createElement('p');
+        note.className='rate-note';
+        note.style.cssText='font-size:16px!important;color:#f3d69b;border:1px solid #f3d69b55;padding:12px 16px;border-radius:10px;background:#f3d69b14';
+        note.textContent='Этот дом временно скрыт и недоступен для бронирования.';
+        intro.append(note);
+        const back=document.createElement('a');
+        back.className='action';back.href='houses.html';back.innerHTML='Посмотреть доступные дома '+icon('arrow');
+        intro.append(back);
+      }
+      const dates=$('#dates');
+      if(dates)dates.hidden=true;
+    }
+    const nextLink=$('.next-house');
+    if(nextLink){
+      const m=/house-([\w-]+)\.html/.exec(nextLink.getAttribute('href')||'');
+      if(m&&hiddenSet.has(m[1])){
+        const fallback=houses.find(x=>x.key!==hk)||houses[0];
+        if(fallback){
+          nextLink.href='house-'+fallback.key+'.html';
+          const h2=nextLink.querySelector('h2');
+          if(h2)h2.innerHTML=esc(fallback.name)+' '+icon('arrow');
+          const img=nextLink.querySelector('img');
+          if(img){img.src=asset(fallback.photos[0],false);img.alt=media[fallback.photos[0]]||fallback.name}
+        }
+      }
+    }
+  }
+  if(page==='guide'){
+    for(const a of all('.grounds-map a.plot')){
+      const m=/house-([\w-]+)\.html/.exec(a.getAttribute('href')||'');
+      if(m&&hiddenSet.has(m[1])){
+        const sp=document.createElement('span');
+        sp.className='plot';sp.setAttribute('style',a.getAttribute('style')||'');sp.textContent=a.textContent;
+        a.replaceWith(sp);
+      }
+    }
+  }
+  if($('#request')&&!hiddenSet.has($('#request').dataset.h)){
+    const request=$('#request'),h=allHouses.find(h=>h.key===request.dataset.h);
+    if(h){request.innerHTML=window.resortInquiry(h,guests,true);window.stayCalendar();}
   }
   if(page==='houses'){
     let n=guests;
@@ -514,9 +557,9 @@
       $('[data-delta="1"]').disabled=n===14;
       let count=0;
       for(const el of all('.house-tile')){
-        const h=houses.find(h=>h.key===el.dataset.cabin);
-        el.hidden=h.capacity<n||steam.checked&&!['4','deer'].includes(h.key)||pool.checked&&h.key==='4';
-        el.href='house-'+h.key+'.html?guests='+n;
+        const h=allHouses.find(h=>h.key===el.dataset.cabin);
+        el.hidden=!h||hiddenSet.has(h.key)||h.capacity<n||steam.checked&&!['4','deer'].includes(h.key)||pool.checked&&h.key==='4';
+        if(h)el.href='house-'+h.key+'.html?guests='+n;
         if(!el.hidden)count++;
       }
       $('#matches').textContent=count===0?'Нет вариантов':count+(count===1?' дом':count<5?' дома':' домов');

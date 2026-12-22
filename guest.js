@@ -6,7 +6,7 @@
   const image = (key,alt='') => '<img src="'+asset(key)+'" alt="'+alt+'">';
   const drawer=$('#drawer'), contents=$('#contents'), box=$('#lightbox');
   contents.addEventListener('scroll',()=>drawer.classList.toggle('scrolled',contents.scrollTop>24),{passive:true});
-  const {media,photos,services,houses,primary,guide}=window.resortCatalog;
+  const {media,photos,services,houses,allHouses=houses,primary,guide}=window.resortCatalog;
   let cabin=0, spot='park', partySize=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const wrap=i=>(i+houses.length)%houses.length;
@@ -406,7 +406,7 @@
       para(esc(window.resortCatalog.address)+'. На фотографии — въезд в комплекс «Дубай».')+
       '<a class="pill filled" href="https://yandex.ru/maps/-/CCUNRKD2-D" rel="noopener noreferrer" target="_blank">Открыть в Яндекс Картах'+icon('diagonal')+'</a>';
     if(key==='call-houses')return inquiry(houses[cabin]);
-    if(key==='guest')return houseGuide(houses[cabin]);
+    if(key==='guest')return houseGuide(allHouses.find(x=>x.key===guestKey)||houses[cabin]);
     const service=services[key];
     const next=key==='hall'
       ?'<a class="read-on" href="#houses/compare" data-destination="houses/compare">Подобрать дома для гостей'+icon('arrow')+'</a>'
@@ -432,11 +432,13 @@
   register('route','route','Как добраться',{},['gate']);
   register('gallery',null,'Фотографии',{},photos);
   register('houses','houses',services.houses.name,{cabin:0});
+  allHouses.forEach(h=>{
+    register('guest/'+h.key,'guest','Гид · '+h.name,{guestKey:h.key});
+  });
   houses.forEach((h,i)=>{
     const base='houses/'+h.key;
     register(base,'houses',h.name,{cabin:i},h.photos);
     register(base+'/contact','call-houses',h.name+' · Свободные даты',{cabin:i});
-    register('guest/'+h.key,'guest','Гид · '+h.name,{cabin:i});
   });
   for(let n=0;n<=maxParty;n++){
     register('houses/compare'+(n?'/'+n:''),'compare','Сравнить дома',{size:n});
@@ -457,7 +459,7 @@
     if(key==='guide')return 'guide/'+(spot||'all');
     return key||'';
   }
-  let depth=0, closingAll=false;
+  let depth=0, closingAll=false, guestKey=houses[0]?.key||'';
   const baseURL=location.href.split('#')[0];
   const getPath=()=>location.hash.slice(1);
   function save(path,replace,extra={}){
@@ -487,6 +489,7 @@
       (page.cabin===undefined||page.cabin===cabin)&&(!('spot' in page)||page.spot===spot)&&
       (page.size===undefined||page.size===partySize);
     if(page.cabin!==undefined)cabin=page.cabin;
+    if(page.guestKey!==undefined)guestKey=page.guestKey;
     if(page.size!==undefined)partySize=page.size;
     if('spot' in page)spot=page.spot;
     if(!page.view){
