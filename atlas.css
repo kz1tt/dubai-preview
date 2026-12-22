@@ -686,3 +686,21 @@ body{overflow-x:clip}
 .guest-contact-row{display:flex;gap:10px}
 .guest-call-btn,.guest-max-btn{flex:1;justify-content:center;gap:7px;min-height:46px;padding:10px 14px;border-radius:12px;background:#ffffff14!important;border:1px solid #ffffff38;color:var(--white)!important;font-size:14.5px;font-weight:500}
 .guest-call-btn:hover,.guest-max-btn:hover{background:#ffffff24!important}
+.guest-wifi-card{padding:14px 16px;border-radius:12px;background:#ffffff0b;border:1px solid #9ae0be44}
+.guest-wifi-card h3{margin:0 0 10px;font:600 20px/1.1 Cormorant,serif;color:#b7edd2}
+.wifi-rows{display:grid;gap:8px}
+.wifi-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14.5px;color:#dbe5ee}
+.wifi-row span{color:#9eb3c4;min-width:62px;font-size:13px}
+.wifi-row strong{color:#fff;font-weight:600;word-break:break-all;flex:1 1 auto}
+.wifi-copy{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:500;background:#1f7a58;color:#fff;border:0;white-space:nowrap}
+.wifi-copy:hover{background:#258e66}
+.wifi-feedback:not(:empty){display:block;font-size:12.5px;color:#9ae0be;padding-top:8px;text-align:left}
+.guest-custom-card{padding:14px 16px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff1c;display:grid;gap:10px}
+.guest-custom-card h3{margin:0;font:600 21px/1.12 Cormorant,serif;color:var(--honey)}
+.guest-custom-card p{margin:0;font-size:14px;line-height:1.55;color:#dbe5ee}
+.guest-card-photo{position:relative;display:block;width:100%;aspect-ratio:16/10;border-radius:10px;overflow:hidden;padding:0;background:#091926;cursor:zoom-in}
+.guest-card-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.guest-card-photo span{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#091926b8;border:1px solid #ffffff80;color:#fff}
+.guest-card-photo span .icon{width:16px;height:16px}
+.guest-card-link{display:inline-flex;align-items:center;gap:6px;width:fit-content;padding:8px 13px;border-radius:99px;font-size:13.5px;font-weight:500;background:#f5d39422;border:1px solid #f5d39466;color:var(--honey)}
+.guest-card-link:hover{background:#f5d39438}

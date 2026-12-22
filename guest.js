@@ -290,17 +290,70 @@
     '</div>';
   }
   function houseGuide(h){
-    const arrival=esc(settings.arrival||'После 14:00');
-    const departure=esc(settings.departure||'До 12:00');
-    const extraRecords=[['Для гостей',h.note],['Правила проживания',esc(settings.rules)]].filter(([,v])=>v);
+    const custom=window.resortGuestGuides?.[h.key]||{};
+    const coverId=custom.cover||h.photos[0];
+    const kicker=esc(custom.kicker||('Гостевой гид · до '+h.capacity+' гостей'));
+    const greeting=esc(custom.greeting||'Добро пожаловать');
+    const intro=custom.intro?esc(custom.intro).replace(/\n/g,'<br>'):h.detail;
+    const arrival=esc(custom.arrival||settings.arrival||'После 14:00');
+    const departure=esc(custom.departure||settings.departure||'До 12:00');
+    const showMap=custom.showMap!==false;
     const tbl=String(h.tableCount||'').replace(/^до\s+/i,'');
-    const waText='Здравствуйте! Мы гости «'+h.name+'», у нас вопрос:';
+    const waLabel=esc(custom.waLabel||'Написать в WhatsApp администратору');
+    const callLabel=esc(custom.callLabel||'Позвонить');
+    const waText=custom.waText||('Здравствуйте! Мы гости «'+h.name+'», у нас вопрос:');
     const waHref=waTo(services.houses)+'?text='+encodeURIComponent(waText);
     const telHref='tel:+'+digitsOf(services.houses);
     const maxHref=services.houses.max||'';
-    return '<div class="guest-hero">'+image(h.photos[0],h.name)+
-      '<div class="guest-hero-copy"><span class="guest-kicker">Гостевой гид · до '+h.capacity+' гостей</span>'+
-      '<p class="penned">Добро пожаловать</p>'+title(h.name)+'</div></div>'+
+    const wifiHtml=(custom.wifiName||custom.wifiPass)?
+      '<div class="guest-wifi-card"><h3>Wi-Fi в доме</h3><div class="wifi-rows">'+
+        (custom.wifiName?'<div class="wifi-row"><span>Сеть</span><strong>'+esc(custom.wifiName)+'</strong></div>':'')+
+        (custom.wifiPass?'<div class="wifi-row"><span>Пароль</span><strong>'+esc(custom.wifiPass)+'</strong><button type="button" class="wifi-copy" data-copy="'+esc(custom.wifiPass)+'" aria-label="Скопировать пароль Wi-Fi">Скопировать</button></div>':'')+
+      '</div><span class="wifi-feedback feedback" aria-live="polite"></span></div>':'';
+    const bathHtml=custom.bathInfo?
+      '<div class="guest-note-card"><h3>Баня</h3><p class="guide-note">'+esc(custom.bathInfo)+'</p></div>':'';
+    const amenRows=Array.isArray(custom.amenities)&&custom.amenities.length
+      ?custom.amenities.map(r=>[esc(r.label),esc(r.value)])
+      :h.amenities;
+    const amenHtml=(()=>{
+      const pictures=h.photos.map((key,i)=>'<a href="#houses/'+h.key+'/photo/'+(i+1)+'" data-destination="houses/'+h.key+'/photo/'+(i+1)+'">'+
+        '<img loading="lazy" src="'+asset(key)+'" alt="'+media[key]+'"></a>').join('');
+      return '<details class="amenities"><summary>Что есть в доме</summary><dl>'+
+        amenRows.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+
+        '</dl><div class="room-roll">'+pictures+'</div></details>';
+    })();
+    const customCardsHtml=Array.isArray(custom.cards)&&custom.cards.length
+      ?custom.cards.map(c=>{
+        const imgHtml=c.photo?'<button type="button" class="guest-card-photo" data-photos="'+esc(c.photo)+'" data-index="0" aria-label="Открыть фото">'+image(c.photo,esc(c.title||'Фото'))+'<span>'+icon('expand')+'</span></button>':'';
+        const linkHtml=c.link?'<a class="guest-card-link" href="'+esc(c.link)+'" '+(/^(?:https?:|tel:)/.test(c.link)?'target="_blank" rel="noopener noreferrer"':'')+'>'+esc(c.linkLabel||'Подробнее')+' '+icon('diagonal')+'</a>':'';
+        return '<div class="guest-custom-card">'+imgHtml+
+          (c.title?'<h3>'+esc(c.title)+'</h3>':'')+
+          (c.text?'<p class="guide-note">'+esc(c.text)+'</p>':'')+linkHtml+'</div>';
+      }).join('')
+      :'';
+    const extraRecords=[];
+    if(!custom.intro&&h.note)extraRecords.push(['Для гостей',h.note]);
+    const rulesTxt=custom.rules?esc(custom.rules):esc(settings.rules||'');
+    if(rulesTxt)extraRecords.push(['Правила проживания',rulesTxt]);
+    const defaultButtons=[
+      {label:'Как добраться',action:'route',enabled:true},
+      {label:'Гид по комплексу',action:'guide',enabled:true},
+      {label:'Телефоны служб',action:'contacts',enabled:true},
+      {label:'Правила пребывания',action:'documents.html#pravila',enabled:true}
+    ];
+    const buttonsList=Array.isArray(custom.buttons)&&custom.buttons.length?custom.buttons:defaultButtons;
+    const iconForAction=a=>a==='route'?'pin':a==='guide'?'map':a==='contacts'||a.startsWith('tel:')?'phone':a==='houses'?'home':'diagonal';
+    const navHtml=buttonsList.filter(b=>b&&b.enabled!==false&&b.label&&b.action).map(b=>{
+      const act=String(b.action);
+      if(['route','guide','contacts','houses','gallery'].includes(act)){
+        return '<button class="guest-nav-tile" data-panel="'+act+'">'+icon(iconForAction(act))+'<span>'+esc(b.label)+'</span></button>';
+      }
+      const ext=/^https?:\/\//.test(act)?' target="_blank" rel="noopener noreferrer"':'';
+      return '<a class="guest-nav-tile" href="'+esc(act)+'"'+ext+'>'+icon(iconForAction(act))+'<span>'+esc(b.label)+'</span></a>';
+    }).join('');
+    return '<div class="guest-hero">'+image(coverId,h.name)+
+      '<div class="guest-hero-copy"><span class="guest-kicker">'+kicker+'</span>'+
+      '<p class="penned">'+greeting+'</p>'+title(h.name)+'</div></div>'+
       '<div class="guest-body">'+
         '<div class="guest-times">'+
           '<div class="guest-time"><span>Заезд</span><strong>'+arrival+'</strong></div>'+
@@ -310,21 +363,18 @@
           '<div class="seat-stat"><span>Спальных мест</span><strong>'+h.sleepCount+'</strong></div>'+
           '<div class="seat-stat"><span>За столом до</span><strong>'+tbl+'</strong></div>'+
         '</div>':'')+
-        '<p class="desc guest-lead">'+h.detail+'</p>'+
-        miniResortMap(h.key)+
-        '<div class="guest-section">'+amenities(h)+'</div>'+
+        '<p class="desc guest-lead">'+intro+'</p>'+
+        wifiHtml+bathHtml+
+        (showMap?miniResortMap(h.key):'')+
+        '<div class="guest-section">'+amenHtml+'</div>'+
+        customCardsHtml+
         extraRecords.map(([label,txt])=>'<div class="guest-note-card"><h3>'+label+'</h3><p class="guide-note">'+txt+'</p></div>').join('')+
-        '<div class="guest-nav-grid">'+
-          '<button class="guest-nav-tile" data-panel="route">'+icon('pin')+'<span>Как добраться</span></button>'+
-          '<button class="guest-nav-tile" data-panel="guide">'+icon('map')+'<span>Гид по комплексу</span></button>'+
-          '<button class="guest-nav-tile" data-panel="contacts">'+icon('phone')+'<span>Телефоны служб</span></button>'+
-          '<a class="guest-nav-tile" href="documents.html#pravila">'+icon('diagonal')+'<span>Правила пребывания</span></a>'+
-        '</div>'+
+        (navHtml?'<div class="guest-nav-grid">'+navHtml+'</div>':'')+
         '<div class="guest-contact-box">'+
           '<h3>Связь с администратором</h3>'+
-          '<a class="pill guest-wa-btn" href="'+waHref+'" target="_blank" rel="noopener noreferrer">Написать в WhatsApp администратору '+icon('diagonal')+'</a>'+
+          '<a class="pill guest-wa-btn" href="'+waHref+'" target="_blank" rel="noopener noreferrer">'+waLabel+' '+icon('diagonal')+'</a>'+
           '<div class="guest-contact-row">'+
-            '<a class="pill guest-call-btn" href="'+telHref+'">'+icon('phone')+'Позвонить</a>'+
+            '<a class="pill guest-call-btn" href="'+telHref+'">'+icon('phone')+callLabel+'</a>'+
             (maxHref?'<a class="pill guest-max-btn" href="'+esc(maxHref)+'" target="_blank" rel="noopener noreferrer">MAX '+icon('diagonal')+'</a>':'')+
           '</div>'+
         '</div>'+
@@ -554,17 +604,20 @@
     if(album==='close')closeAlbum();
     else if(album)showPhoto(album==='prev'?-1:1);
     if(copy){
-      const feedback=$('.feedback');
+      const isWifi=button.classList.contains('wifi-copy');
+      const feedback=button.closest('.guest-wifi-card,.contact-card')?.querySelector('.feedback')||$('.feedback');
+      const prevHtml=button.innerHTML;
       try{
         await navigator.clipboard.writeText(copy);
-        feedback.textContent='Номер скопирован';button.innerHTML=icon('check');
+        if(feedback)feedback.textContent=isWifi?'Пароль скопирован':'Номер скопирован';
+        button.innerHTML=isWifi?'Скопировано ✓':icon('check');
       }catch{
         const selection=getSelection();
-        selection.selectAllChildren(button.previousElementSibling);
+        if(button.previousElementSibling)selection.selectAllChildren(button.previousElementSibling);
         const ok=document.execCommand('copy');
-        feedback.textContent=ok?'Номер скопирован':'Номер выделен. Выберите «Копировать».';
+        if(feedback)feedback.textContent=ok?(isWifi?'Пароль скопирован':'Номер скопирован'):'Выделено. Выберите «Копировать».';
       }
-      setTimeout(()=>{feedback.textContent='';button.innerHTML=icon('copy')},2400);
+      setTimeout(()=>{if(feedback)feedback.textContent='';button.innerHTML=prevHtml},2400);
     }
   });
   contents.addEventListener('pointerdown',e=>{
