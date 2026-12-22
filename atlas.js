@@ -11,7 +11,7 @@
   document.body.dataset.season=activeSeason;
   if(!winterSeason){
     const heroImg=$('#winter');
-    if(heroImg)heroImg.src='assets/summer.webp?v=2';
+    if(heroImg)heroImg.src='assets/summer.webp?v=3';
     const summerCovers={'2':'two','3':'threeYard','4':'four','9':'nineAutumn','deer':'huntingSide'};
     if(page==='home'){
       const door=$('#see-interior .door');
@@ -60,7 +60,7 @@
   const menu=document.createElement('dialog');
   menu.className='navigator';
   menu.setAttribute('aria-label','Разделы сайта');
-  menu.innerHTML=`<div class="nav-land"><img src="assets/${winterSeason?'winter.webp':'summer.webp?v=2'}" alt=""></div>
+  menu.innerHTML=`<div class="nav-land"><img src="assets/${winterSeason?'winter.webp':'summer.webp?v=3'}" alt=""></div>
   <div class="nav-inner"><div class="nav-top"><a href="./" aria-label="На главную"><img class="brand" src="assets/dubai.svg" alt="Дубай"></a><button aria-label="Закрыть меню" class="circle" autofocus>${icon('close')}</button></div>
   <nav>${links.slice(0,3).join('')}</nav><div>${links.slice(3).join('')}<a href="contacts.html#route">Как добраться</a></div>
   <a class="call-direct" data-contact="houses"></a></div>`;
@@ -172,22 +172,22 @@
     const rand=()=>((seed=seed*16807%2147483647)/2147483647);
     const sc=h/190;
     // Distant misty hill + pines
-    drawHill(0.70,9*sc,170,0.3,winterSeason?'#cddddd':'#c3d8ce');
+    drawHill(0.70,9*sc,170,0.3,winterSeason?'#cddddd':'#cfe6d4');
     for(let x=8;x<w+20;x+=18+rand()*26){
       const by=hillY(x,0.70,9*sc,170,0.3)+3*sc,th=(28+rand()*32)*sc;
-      drawPine(x,by,th,th*0.46,'#a3bdb8','#95b0aa','#87a19c',false);
+      drawPine(x,by,th,th*0.46,winterSeason?'#a3bdb8':'#8fc2a0',winterSeason?'#95b0aa':'#7cb28e',winterSeason?'#87a19c':'#6d9e7e',false);
     }
     // Mid hill + soft green pines
-    drawHill(0.76,8*sc,150,1.8,winterSeason?'#c2d4d0':'#9ec2b0');
+    drawHill(0.76,8*sc,150,1.8,winterSeason?'#c2d4d0':'#9cd0ad');
     for(let x=-4;x<w+20;x+=22+rand()*34){
       const by=hillY(x,0.76,8*sc,150,1.8)+4*sc,th=(36+rand()*38)*sc;
-      drawPine(x,by,th,th*0.47,'#699486','#5c8678','#4f7367',true);
+      drawPine(x,by,th,th*0.47,winterSeason?'#699486':'#5ba373',winterSeason?'#5c8678':'#4c9163',winterSeason?'#4f7367':'#3f7b53',true);
     }
-    // Foreground snow hill + rich green pines
-    drawHill(0.84,7*sc,190,3.2,winterSeason?'#eef0ec':'#6f9e85');
+    // Foreground hill + rich green pines
+    drawHill(0.84,7*sc,190,3.2,winterSeason?'#eef0ec':'#74b387');
     for(let x=12;x<w+20;x+=34+rand()*52){
       const by=hillY(x,0.84,7*sc,190,3.2)+5*sc,th=(42+rand()*44)*sc;
-      drawPine(x,by,th,th*0.48,'#356655','#295848','#234a3c',true);
+      drawPine(x,by,th,th*0.48,winterSeason?'#356655':'#2e7b4d',winterSeason?'#295848':'#23683f',winterSeason?'#234a3c':'#1d5533',true);
     }
     // Seamless ground slope into #e8e4da footer
     drawHill(0.90,5*sc,160,0.9,'#e8e4da');

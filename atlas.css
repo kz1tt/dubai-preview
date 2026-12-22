@@ -730,11 +730,27 @@ body{overflow-x:clip}
 .ig-call-btn,.ig-max-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:10px 14px;border-radius:11px;background:#fffdf8;border:1px solid #d5cfc3;color:#233028!important;font-size:14.5px;font-weight:550}
 .ig-call-btn:hover,.ig-max-btn:hover{background:#f2efe6}
 .ig-call-btn .icon{width:17px;height:17px;color:#264234}
-/* Summer season theme overrides (body[data-season="summer"]) — zero changes to scene.js animations */
+/* Summer season theme overrides (body[data-season="summer"]) — bright, warm, sunlit pine palette; zero changes to scene.js animations */
 body[data-season="summer"] #air,
 body[data-season="summer"] .snow-strips,
 body[data-season="summer"] .site-snow{display:none!important}
-body[data-season="summer"] .pines{background:linear-gradient(180deg,#eef3ea,#d8e6d6)}
-body[data-season="summer"].home .lodging{background:radial-gradient(ellipse at 79% 35%,#2f4e45,#122d30 44%,#0e2427 85%)}
-body[data-season="summer"] .folio,
-body[data-season="summer"].folio{--water:#0e282a;--sky:#1d423e}
+body[data-season="summer"] .resort{background:#244736}
+body[data-season="summer"] .veil{background:linear-gradient(180deg,rgba(18,46,32,.26),transparent 24%,transparent 72%,rgba(16,42,30,.32)),linear-gradient(90deg,rgba(16,42,30,.46),rgba(18,46,32,.22) 34%,transparent 64%)}
+body[data-season="summer"].home .lodging{background:radial-gradient(ellipse at 78% 32%,#4a7a5c,#2f5c47 46%,#244839 88%)}
+body[data-season="summer"] .pines{background:linear-gradient(180deg,#f3f7ef,#dbece0)}
+body[data-season="summer"].folio,
+body[data-season="summer"] .folio{--water:#234b3c;--sky:#356953;background:#234b3c}
+body[data-season="summer"] .mast{background:#234b3c}
+body[data-season="summer"] .hall .mast{background:#f9f6ec}
+body[data-season="summer"] .museum .mast,
+body[data-season="summer"].museum{background:#3d171d}
+body[data-season="summer"] .dates{background:radial-gradient(ellipse at 12% 14%,#3e7358,transparent 66%)}
+body[data-season="summer"] .next-house:after{background:linear-gradient(90deg,#1b3d30b8,#1b3d3028)}
+body[data-season="summer"] .seat-stat{background:#ffffff14;border-color:#ffffff2e;color:#e3ede5}
+body[data-season="summer"] .rate-card{background:#ffffff12;border-color:#f5d39452}
+body[data-season="summer"] .rate-row{color:#e6efe7;border-bottom-color:#ffffff20}
+body[data-season="summer"] .rate-note,
+body[data-season="summer"] .stay-holiday{color:#c9dacd}
+body[data-season="summer"] .stay-price{color:#ebf3ec}
+body[data-season="summer"] .house-tile .tile-rate{color:#e2eee4}
+body[data-season="summer"] .navigator{background:#234b3c}
