@@ -32,6 +32,7 @@
   const vista = $('.vista');
   const lerp = (a,b,t) => a+(b-a)*t;
   const clamp = n => Math.max(0, Math.min(1,n));
+  const isSummer = () => document.body.dataset.season === 'summer';
   let live = false, previous = 0, seconds = 0;
   let width, height, density, specks, frame, panX=0, panY=0, x=0, y=0;
   const pointer = {x:-900, y:-900, vx:0, vy:0};
@@ -108,6 +109,10 @@
     return sprite;
   }
   function fit() {
+    if(isSummer()){
+      width=cover.clientWidth||innerWidth;height=cover.clientHeight||innerHeight;
+      return;
+    }
     const w=air.clientWidth,h=air.clientHeight;
     if(!w||!h)return;
     if(phone.matches){
@@ -129,8 +134,10 @@
     });
   }
   new ResizeObserver(fit).observe(air);
+  if(isSummer())new ResizeObserver(fit).observe(cover);
   fit();
   function drawAir(dt) {
+    if(isSummer()||!specks)return;
     sky.clearRect(0,0,width,height);
     const breeze=6*Math.sin(seconds*.55)+3*Math.cos(seconds*1.1);
     pointer.vx*=Math.exp(-dt*5);pointer.vy*=Math.exp(-dt*5);
@@ -179,7 +186,7 @@
   function run(){
     const enabled=coverVisible && !document.hidden && !reduce.matches && !document.querySelector('dialog[open]:not([data-view="menu"])');
     live=enabled&&!phone.matches;
-    snowfall.classList.toggle('paused',!enabled);
+    snowfall.classList.toggle('paused',!enabled||isSummer());
     cancelAnimationFrame(frame);
     if(live){previous=performance.now();frame=requestAnimationFrame(drawFrame)}
     if(reduce.matches){

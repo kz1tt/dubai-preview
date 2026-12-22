@@ -11,7 +11,12 @@
   document.body.dataset.season=activeSeason;
   if(!winterSeason){
     const heroImg=$('#winter');
-    if(heroImg)heroImg.src='assets/summer.webp?v=3';
+    if(heroImg){
+      const nextSrc='assets/summer.webp?v=4';
+      const preload=new Image();
+      preload.src=nextSrc;
+      preload.decode().then(()=>{heroImg.src=nextSrc}).catch(()=>{heroImg.src=nextSrc});
+    }
     const summerCovers={'2':'two','3':'threeYard','4':'four','9':'nineAutumn','deer':'huntingSide'};
     if(page==='home'){
       const door=$('#see-interior .door');
@@ -60,7 +65,7 @@
   const menu=document.createElement('dialog');
   menu.className='navigator';
   menu.setAttribute('aria-label','Разделы сайта');
-  menu.innerHTML=`<div class="nav-land"><img src="assets/${winterSeason?'winter.webp':'summer.webp?v=3'}" alt=""></div>
+  menu.innerHTML=`<div class="nav-land"><img src="assets/${winterSeason?'winter.webp':'summer.webp?v=4'}" alt=""></div>
   <div class="nav-inner"><div class="nav-top"><a href="./" aria-label="На главную"><img class="brand" src="assets/dubai.svg" alt="Дубай"></a><button aria-label="Закрыть меню" class="circle" autofocus>${icon('close')}</button></div>
   <nav>${links.slice(0,3).join('')}</nav><div>${links.slice(3).join('')}<a href="contacts.html#route">Как добраться</a></div>
   <a class="call-direct" data-contact="houses"></a></div>`;
