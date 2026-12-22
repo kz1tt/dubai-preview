@@ -734,7 +734,8 @@ body{overflow-x:clip}
 body[data-season="summer"] #air,
 body[data-season="summer"] .snow-strips,
 body[data-season="summer"] .site-snow{display:none!important}
-body[data-season="summer"] .resort{background:#244736}
+body[data-season="summer"] .resort{background:transparent}
+body[data-season="summer"] .stage-art{background:#244736}
 body[data-season="summer"] .veil{background:linear-gradient(180deg,rgba(18,46,32,.26),transparent 24%,transparent 72%,rgba(16,42,30,.32)),linear-gradient(90deg,rgba(16,42,30,.46),rgba(18,46,32,.22) 34%,transparent 64%)}
 body[data-season="summer"].home .lodging{background:radial-gradient(ellipse at 78% 32%,#4a7a5c,#2f5c47 46%,#244839 88%)}
 body[data-season="summer"] .pines{background:linear-gradient(180deg,#f3f7ef,#dbece0)}
