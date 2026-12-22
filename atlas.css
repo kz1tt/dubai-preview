@@ -615,3 +615,24 @@ body{overflow-x:clip}
 .stay-price{font-size:clamp(14px,1.05vw,17px);color:#d7e2ea;line-height:1.45;font-variant-numeric:tabular-nums}
 .stay-price strong{color:#f3d69b;font-weight:600}
 .stay-holiday{font-size:12.5px;color:#9bb0bf;line-height:1.4}
+/* Booked dates on house calendar, consent checkbox, and map bridge legend */
+.month-days button.is-booked{color:#8c3a3a;cursor:not-allowed}
+.month-days button.is-booked span{background:#b84c451e;text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.9}
+.month-days button.is-booked[disabled]{opacity:.85}
+.month-days button.is-booked.can-checkout{color:#1b5f52;cursor:pointer;opacity:1}
+.month-days button.is-booked.can-checkout span{background:#1b5f521a;text-decoration:none;border:1px dashed #1b5f5288}
+.month-days button.is-booked.leave-day span{background:var(--water);color:#fff;border:0;text-decoration:none}
+.calendar-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:14px;padding-top:12px;border-top:1px solid #14344a1c;font-size:12.5px;color:#4a5d6c}
+.calendar-legend span{display:inline-flex;align-items:center;gap:6px}
+.calendar-legend i{display:inline-block;width:12px;height:12px;border-radius:50%;font-style:normal}
+.calendar-legend .lg-free{background:#fff;border:1px solid #14344a44}
+.calendar-legend .lg-booked{background:#b84c4530;border:1px solid #9d3f3988}
+.calendar-legend .lg-pick{background:var(--water)}
+.inquiry .consent-check{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:10px;margin:4px 0 10px;cursor:pointer;font-size:13px!important;line-height:1.45;color:#d6e2eb;font-weight:400}
+.inquiry .consent-check input{appearance:none;-webkit-appearance:none;width:19px!important;height:19px!important;min-height:19px!important;flex:0 0 19px;margin:2px 0 0!important;padding:0!important;border:1.5px solid #ffffff88!important;border-radius:4px!important;background:#ffffff0d!important;display:grid;place-items:center;cursor:pointer}
+.inquiry .consent-check input:checked{background:var(--brass)!important;border-color:var(--brass)!important}
+.inquiry .consent-check input:checked::after{content:'';width:10px;height:5px;border:solid var(--water);border-width:0 0 2.2px 2.2px;transform:translateY(-1px) rotate(-45deg)}
+.inquiry .consent-check a{color:var(--honey);text-decoration:underline;text-underline-offset:3px}
+.inquiry select[name=contactMethod]{width:100%;font-size:16px}
+.grounds-note small{display:inline-flex;align-items:center;gap:8px}
+.grounds-note .bridge-key{display:inline-block;width:18px;height:9px;border-radius:2px;background:repeating-linear-gradient(90deg,#d8ecf8 0 2px,#4f86ae 2px 5px);border-block:1.5px solid #1d496b}

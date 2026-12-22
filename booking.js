@@ -3,6 +3,23 @@
   const {services}=window.resortCatalog;
   const preview=window.resortStatic===true;
   const guestCount=n=>n===1?'1 гость':n<=4?n+' гостя':n+' гостей';
+  const CONTACT_METHODS=[
+    ['whatsapp','WhatsApp',''],
+    ['telegram','Telegram','@username или ссылка (необязательно)'],
+    ['max','MAX','Ссылка https://max.ru/u/... (необязательно)'],
+    ['instagram','Instagram','@ник или ссылка на профиль'],
+    ['vk','ВКонтакте','vk.com/... или id (необязательно)'],
+    ['phone','Звонок','']
+  ];
+  const bookedSetFor=key=>new Set(Array.isArray(window.resortBooked?.[key])?window.resortBooked[key]:[]);
+  const expandNights=(a,b)=>{
+    if(!a||!b||b<=a)return [];
+    const out=[];let cur=new Date(a+'T00:00:00Z'),stop=new Date(b+'T00:00:00Z');
+    for(let i=0;i<366&&cur<stop;i++){out.push(cur.toISOString().slice(0,10));cur=new Date(cur.getTime()+86400000)}
+    return out;
+  };
+  const rangeHasBooked=(set,a,b)=>expandNights(a,b).some(d=>set.has(d));
+  const calendarRefreshers=new Map();
   const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
   const digitsOf=tel=>{const d=String(tel||'').replace(/\D/g,'');return d.length===11&&d[0]==='8'?'7'+d.slice(1):d};
   const linkTo=s=>'tel:+'+digitsOf(s.tel);
@@ -26,12 +43,15 @@
       '<div class="wide"><p class="request-text"></p><button class="pill filled" type="submit">Скопировать запрос '+icon('arrow')+'</button>':
       '<label class="wide">Ваше имя<input name="name" autocomplete="given-name" maxlength="60" required></label>'+
       '<label class="wide">Телефон<input type="tel" inputmode="tel" name="phone" autocomplete="tel" placeholder="+7" maxlength="32" required></label>'+
+      '<label class="wide">Удобный способ связи<select name="contactMethod">'+
+      CONTACT_METHODS.map(([v,lbl])=>'<option value="'+v+'">'+lbl+'</option>').join('')+
+      '</select></label>'+
+      '<label class="wide contact-handle-wrap" hidden><span class="contact-handle-label">Ник или ссылка</span><input type="text" name="contactHandle" maxlength="160" autocomplete="off" placeholder=""></label>'+
       '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'+
-      '<div class="wide"><p class="fineprint">Заявка поступит администратору. Бронирование подтверждается по телефону.</p>'+
+      '<div class="wide"><label class="consent-check"><input type="checkbox" name="consent" value="1" required><span>Я согласен(на) с условиями <a href="documents.html#offer" target="_blank" rel="noopener">договора-оферты</a>, <a href="documents.html#pravila" target="_blank" rel="noopener">правилами пребывания</a> и даю согласие на обработку персональных данных согласно <a href="documents.html#privacy" target="_blank" rel="noopener">политике конфиденциальности</a>.</span></label>'+
+      '<p class="fineprint">Заявка поступит администратору. Бронирование подтверждается после согласования.</p>'+
       '<button class="pill filled" type="submit">Оставить заявку '+icon('arrow')+'</button>'+
-      '<a class="way-chip way-wa booking-wa" data-booking-wa="'+h.key+'" href="'+waUrl(tel.tel)+'" target="_blank" rel="noopener">Написать в WhatsApp '+icon('diagonal')+'</a>'+
-      '<p class="legal-consent">Нажимая кнопку, вы соглашаетесь с <a href="documents.html#privacy">политикой конфиденциальности</a> и <a href="documents.html#offer">договором-офертой</a>.</p>')+
-      '<p class="result" role="status"></p></div></form>'+
+      '<a class="way-chip way-wa booking-wa" data-booking-wa="'+h.key+'" href="'+waUrl(tel.tel)+'" target="_blank" rel="noopener">Написать в WhatsApp '+icon('diagonal')+'</a>')+'<p class="result" role="status"></p></div></form>'+
       '<a class="find direct" href="'+linkTo(tel)+'">'+icon('phone')+tel.tel+'</a>';
   }
 
@@ -47,9 +67,26 @@
       (a&&b?' с '+fmt(a)+' по '+fmt(b):'')+'? Нас будет '+g+'. Сколько стоит проживание?';
     link.href=waUrl(services.houses.tel,text);
   }
+  function syncContactHandle(form){
+    if(!form)return;
+    const sel=form.elements.contactMethod,wrap=form.querySelector('.contact-handle-wrap');
+    if(!sel||!wrap)return;
+    const meta=CONTACT_METHODS.find(([v])=>v===sel.value);
+    const placeholder=meta?meta[2]:'';
+    const inp=form.elements.contactHandle;
+    wrap.hidden=!placeholder;
+    if(placeholder&&inp){
+      inp.placeholder=placeholder;
+      const lbl=wrap.querySelector('.contact-handle-label');
+      if(lbl)lbl.textContent=(sel.value==='instagram'||sel.value==='vk')?'Ссылка или ник в '+meta[1]:'Ник / ссылка в '+meta[1];
+    }
+  }
   document.addEventListener('change',e=>{
     const f=e.target.closest?.('.inquiry');
-    if(f)updateBookingWa(f);
+    if(f){
+      if(e.target.name==='contactMethod')syncContactHandle(f);
+      updateBookingWa(f);
+    }
   });
   document.addEventListener('change',e=>{
     if(!e.target.matches('.inquiry [name=start]')||!e.target.valueAsDate)return;
@@ -84,14 +121,35 @@
       }
       return;
     }
+    if(!form.elements.consent?.checked){
+      status.textContent='Поставьте галочку согласия с условиями оферты и политикой конфиденциальности.';
+      return;
+    }
+    data.consent=true;
+    if(rangeHasBooked(bookedSetFor(data.house),data.start,data.end)){
+      status.textContent='Часть выбранных дат уже занята. Выберите свободный период в календаре.';
+      return;
+    }
     button.disabled=true;status.textContent='Отправляем…';
     try{
       const response=await fetch('api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
       const reply=await response.json();
-      if(!response.ok){status.textContent=reply.error||'Проверьте данные.';return}
+      if(!response.ok){
+        if(reply.booked&&typeof reply.booked==='object'){
+          window.resortBooked=reply.booked;
+          calendarRefreshers.get(data.house)?.();
+        }
+        status.textContent=reply.error||'Проверьте данные.';return;
+      }
+      if(reply.booked&&typeof reply.booked==='object'){
+        window.resortBooked=reply.booked;
+        calendarRefreshers.get(data.house)?.();
+      }
+      const prefMeta=CONTACT_METHODS.find(([v])=>v===data.contactMethod);
       form.innerHTML='<div class="wide receipt" role="status"><h3>Заявка отправлена</h3>'+
         '<p>'+data.start.split('-').reverse().join('.')+' — '+data.end.split('-').reverse().join('.')+' · '+guestCount(data.guests)+'</p>'+
-        '<p>Бронь пока не подтверждена. Администратор свяжется с вами, чтобы уточнить даты и стоимость.</p></div>';
+        (prefMeta?'<p>Предпочтительный способ связи: '+prefMeta[1]+(data.contactHandle?' ('+String(data.contactHandle).replace(/[<>]/g,'')+')':'')+'.</p>':'')+
+        '<p>Выбранные даты предварительно закрыты. Администратор свяжется с вами для подтверждения брони и стоимости.</p></div>';
       const container=form.closest('#contents');
       if(container)container.scrollTop=0;
       else form.scrollIntoView({block:'center'});
@@ -108,7 +166,7 @@
     const form=document.querySelector('#request form');
     const calendar=document.querySelector('#calendar');
     if(!calendar||!form)return;
-    const {start,end}=form.elements,today=dayInKazan();
+    const {start,end}=form.elements,today=dayInKazan(),houseKey=form.dataset.key;
     const summary=document.querySelector('.duration'),morning=new Date(today);
     let month=firstDay(morning),departure=false;
     const names=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
@@ -117,19 +175,33 @@
       '<div class="calendar-head"><button aria-label="Предыдущий месяц" data-month="-1">'+icon('arrow')+'</button>'+
       '<strong aria-live="polite"></strong><button aria-label="Следующий месяц" data-month="1">'+icon('arrow')+'</button></div>'+
       '<div class="days-of-week" aria-hidden="true">'+week.map(d=>'<span>'+d+'</span>').join('')+'</div>'+
-      '<div class="month-days" role="group" aria-label="Выберите заезд и выезд"></div>';
+      '<div class="month-days" role="group" aria-label="Выберите заезд и выезд"></div>'+
+      '<div class="calendar-legend" aria-hidden="true"><span><i class="lg-free"></i>Свободно</span><span><i class="lg-booked"></i>Занято</span><span><i class="lg-pick"></i>Ваш выбор</span></div>';
     const grid=calendar.querySelector('.month-days');
     const previous=calendar.querySelector('[data-month="-1"]');
+    function firstBookedAfter(dayStr,booked){
+      for(const d of [...booked].sort()){if(d>dayStr)return d}
+      return null;
+    }
     function show(){
+      const booked=bookedSetFor(houseKey);
+      const choosingEnd=departure&&!!start.value;
+      const limitEnd=choosingEnd?firstBookedAfter(start.value,booked):null;
       previous.disabled=month<=firstDay(morning);
       calendar.querySelector('strong').textContent=names[month.getUTCMonth()]+' '+month.getUTCFullYear();
       const skip=(month.getUTCDay()+6)%7,total=byMonth(month,1).getTime()-month.getTime();
       let html='';
       for(let d=0;d<total/86400000;d++){
         const val=new Date(month.getTime()+d*86400000),str=iso(val);
-        const label=asDate(val,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+        const isBooked=booked.has(str);
+        const past=str<today;
+        const canCheckout=choosingEnd&&limitEnd===str;
+        const blocked=past||(choosingEnd?(limitEnd&&str>limitEnd)||(isBooked&&!canCheckout):isBooked);
+        const label=asDate(val,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(isBooked?(canCheckout?' — выезд до 12:00 возможен':' — занято'):'');
         const position=!d?'style="grid-column:'+(skip+1)+'"':'';
-        html+='<button '+position+' data-day="'+str+'" aria-label="'+label+'" '+(str===today?'aria-current="date"':'')+(str<today?' disabled':'')+'><span>'+(d+1)+'</span></button>';
+        const cls=(isBooked?' is-booked':'')+(canCheckout?' can-checkout':'');
+        const titleAttr=isBooked?(canCheckout?' title="Можно выехать до 12:00"':' title="Занято"'):'';
+        html+='<button'+position+' class="'+cls.trim()+'" data-day="'+str+'" aria-label="'+label+'"'+titleAttr+' '+(str===today?'aria-current="date"':'')+(blocked?' disabled':'')+'><span>'+(d+1)+'</span></button>';
       }
       grid.innerHTML=html;
       paint();
@@ -162,18 +234,20 @@
         }
         return;
       }
-      const key=btn.dataset.day;
+      const key=btn.dataset.day,booked=bookedSetFor(houseKey);
       if(preview)form.querySelectorAll('.request-text,.result').forEach(el=>el.textContent='');
       if(!departure||key<=start.value){
+        if(booked.has(key))return;
         start.value=key;
         end.value='';
         end.min=iso(new Date(start.valueAsNumber+86400000));
         departure=true;
       }else{
+        if(rangeHasBooked(booked,start.value,key))return;
         end.value=key;
         departure=false;
       }
-      paint();
+      show();
       updateBookingWa(form);
     });
     document.addEventListener('change',e=>{
@@ -183,6 +257,8 @@
       if(e.target.valueAsDate&&e.target.value>=today)month=firstDay(e.target.valueAsDate);
       show();
     });
+    calendarRefreshers.set(houseKey,show);
+    syncContactHandle(form);
     show();
     updateBookingWa(form);
   }
